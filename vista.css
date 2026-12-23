@@ -1,0 +1,60 @@
+#dayDesk{max-width:1580px;padding:clamp(22px,4.6vh,64px) clamp(24px,4vw,74px) 60px}
+#dayGrid h2{font-size:18px;letter-spacing:.025em}
+#dayGrid h2 button,#dayGrid #series{font:400 12px/1.5 "Microsoft YaHei UI",sans-serif;color:var(--green);background:var(--soft);border:0;padding:4px 9px;border-radius:16px}
+#today .dayHead h1{font-size:clamp(33px,3.4vw,52px);letter-spacing:.02em;margin-top:1px}
+#today #dateCaption{letter-spacing:.13em}
+.dayNav{box-shadow:0 3px 12px #40311a0d;border-radius:12px}
+.dayNav{padding:4px;background:color-mix(in srgb,var(--surface) 76%,transparent);gap:1px}
+.dayNav input,.dayNav button{background:none;border:none}
+#dayGrid #scores{border:0;background:var(--fibre),radial-gradient(ellipse at 88% 0%,var(--shelfGlow),transparent 85%),var(--railGround);padding:22px 0}
+#totals button small{display:flex;gap:6px;align-items:center}
+#totals svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+#today #totals button:hover{background:#ffffff12;color:white}
+#dayGrid #recents{max-height:none;overflow:visible}
+.miniRack{position:relative;display:flex;justify-content:center;align-items:end;gap:3px;height:183px;padding:9px 12px 18px;background:linear-gradient(180deg,transparent 5%,color-mix(in srgb,var(--tint) 56%,transparent) 78%,#90633420 90%,transparent 91%);border-radius:12px}
+.miniRack:after{content:"";position:absolute;bottom:6px;left:0;right:0;height:11px;border-radius:2px;background:var(--fibre),linear-gradient(#d1b492,#ae895e 33%,#77553b 38%,#986d44 45%,#b38e6d);box-shadow:0 5px 7px #52371d38,0 12px 20px #37210b17}
+#today .miniRack button:is(.bookFace,.bookSpine){color:var(--letters);background:linear-gradient(90deg,#0003,#fff1 15%,transparent 52%,#0002),var(--fibre),var(--cloth);box-shadow:2px 0 4px #25160b55,inset 0 1px #fff4;padding:0;position:relative;overflow:hidden;transition:translate .24s ease}
+#today .miniRack button:is(.bookFace,.bookSpine):is(:hover,:focus-visible){translate:0 -7px}
+#today .bookFace{width:105px;height:151px;flex:none;border-radius:2px 5px 4px 2px;margin-right:9px;text-align:left}
+.bookFace span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere;font:600 15px/1.32 var(--face);margin:0 10px 24px 15px}
+#today .bookFace small{position:absolute;left:15px;bottom:9px;border-top:1px solid currentColor;width:70%;color:inherit;font:11px/2 Georgia;letter-spacing:.12em}
+.bookFace img,.bookFace:after{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.bookFace:after{content:"";background:linear-gradient(90deg,#19110444,#fff2 4%,#0002 6%,transparent 9%)}
+.bookSpine{width:30px;border-radius:4px 4px 1px 1px;display:grid;justify-items:center}
+.bookSpine span{writing-mode:vertical-rl;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12px/1 var(--face);letter-spacing:.065em;margin:8px 0 18px;height:calc(100% - 26px)}
+.bookSpine:after{content:"";position:absolute;bottom:8px;width:65%;border-bottom:3px double currentColor;opacity:.7}
+#dayGrid .emptyRack{display:grid;justify-items:center;gap:14px;color:var(--muted);padding:18px;margin:auto}
+#recents .emptyRack svg{width:48px;height:48px;stroke-width:1}
+.bookDetail:not(:empty){display:flex;align-items:center;gap:12px;padding:8px 0 15px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.bookContinue{flex:1;text-align:left;padding:3px}
+.bookContinue strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 17px/1.6 var(--face)}
+.bookContinue i{display:block;margin-top:5px;height:3px;background:linear-gradient(90deg,var(--green) var(--progress),var(--line) 0);border-radius:4px}
+#today .readOn{font-size:12px;border-radius:18px;background:var(--green);color:var(--surface);padding:8px 12px;flex:none}
+#today .readOn:hover{filter:brightness(1.12)}
+#dayGrid .dayNote{padding:7px 4px;gap:10px;font-size:13px}
+#dayGrid .dayNote svg{color:var(--green)}
+#plan h2 small{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+#plan h2 small:before{content:"";width:23px;height:23px;border-radius:50%;background:conic-gradient(var(--green) var(--completed),var(--line) 0);mask:radial-gradient(circle,transparent 48%,black 51%)}
+#addPlan{border-radius:11px;background:var(--soft);border:0;padding:4px}
+#addPlan button{background:var(--green);color:var(--surface);font-size:18px;padding:0;width:28px;height:28px}
+#tasks>div{border-bottom:1px solid var(--line);gap:2px}
+#tasks>div button{padding:6px}
+#tasks>div:not(:hover):not(:focus-within) button:last-child{opacity:.4}
+#tasks p{padding:16px 0;text-align:center;font-family:var(--face)}
+#bars{background:repeating-linear-gradient(0deg,transparent 0 29px,var(--line) 30px);margin-top:6px}
+#bars i{width:40%;border-radius:6px 6px 1px 1px}
+#dayGrid #memory{background:linear-gradient(115deg,transparent 65%,#aa7e391a),var(--fibre),var(--soft);}
+#memory:before{content:"";position:absolute;right:104px;top:0;width:15px;height:26px;background:var(--green);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+#memory{position:relative}
+#revisit span{border:none;padding:0;font-size:15px;line-height:1.9}
+#heat button{width:100%;max-width:17px;border-radius:4px}
+#deskPrefs select{margin-top:6px}
+#dayGrid #scores #totals{position:relative}
+#dayGrid #scores #totals strong{white-space:normal;text-wrap:balance}
+.bookFace img{object-fit:contain;background:#eee9dc}
+#dayGrid .miniRack{overflow:clip;overflow-clip-margin:10px}
+#dayGrid .bookSpine{min-width:19px}
+.miniRack .bookSpine span{max-width:100%}
+#dayGrid .miniRack .bookSpine:nth-child(2){margin-left:4px}
+
+@media(prefers-reduced-motion:reduce){#today .miniRack button{transition:none!important}}

@@ -1,0 +1,220 @@
+#deskPrefs{max-height:90vh;overflow:auto}
+#deskPrefs input:is([type=range],[type=file]){width:100%;margin:6px 0;height:auto}
+#deskPrefs #sceneControls:not([hidden]){display:flex;gap:14px;margin:12px 0}
+#sceneControls label{min-width:0;flex:1;font-size:13px}
+#deskPrefs #restoreScene{color:var(--green);background:var(--tint)}
+#sceneClock{display:none}
+#bars i{height:var(--barHeight)}
+#today[data-scene]:has(#planner[hidden]){left:0;--pane:color-mix(in srgb,var(--surface) max(var(--glass),var(--glass-floor)),transparent);--edge:#ffffff80;--shade:#31200d29;--wash:transparent}
+[data-dark] #today[data-scene]:has(#planner[hidden]){--edge:#fff3;--shade:#0007;--wash:#09090932}
+#sceneSurface{display:none}
+#today[data-scene]:has(#planner[hidden]) #sceneSurface{display:block;position:absolute;inset:0;background:var(--landscape,var(--sheet)) center/cover;filter:brightness(var(--exposure));pointer-events:none;overflow:hidden}
+#sceneImage{width:100%;height:100%;object-fit:cover;display:block}
+#sceneSurface:after{content:"";position:absolute;inset:0;background:var(--wash)}
+#today[data-scene] #dayScroll{position:relative;padding-left:68px}
+body.home:has(#today[data-scene] #planner[hidden]) #rail{position:fixed;z-index:19;left:1.2vw;top:51%;transform:translateY(-50%);width:48px;height:auto;max-height:85vh;border-radius:25px;padding:10px 0;gap:3px;box-shadow:0 15px 40px #10170f32;background:color-mix(in srgb,var(--railGround) 85%,transparent);backdrop-filter:blur(20px)}
+body.home:has(#today[data-scene] #planner[hidden]) #rail :is(#menu,#formatBar){display:none}
+#today[data-scene] :is(#dayGrid>section,.recentSlip,#sceneClock,.dayHead:not(.withBanner)){
+ background:var(--pane);backdrop-filter:blur(var(--frost)) saturate(125%);border:1px solid var(--edge);border-radius:var(--card-radius);
+ box-shadow:inset 0 1px #fff2,0 3px 7px #1b160e0a,0 18px 44px -9px var(--shade);transition:transform .45s cubic-bezier(.18,.78,.28,1),box-shadow .4s
+}
+#today[data-scene] .dayHead{padding:14px 22px}
+#today[data-scene] #scores{color:var(--ink)}
+#today[data-scene] #scores:before{display:none}
+#today[data-scene] #totals button{border-color:var(--line)}
+#today[data-scene] #totals small{color:var(--muted)}
+#today[data-scene] #totals button:hover{color:var(--green);background:var(--soft)}
+.recentSlip .dayNote{display:flex;align-items:center;gap:10px}
+.recentSlip .dayNote small{flex:none}
+.recentSlip svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--green);stroke-width:1.6}
+.recentSlip h2{font:700 18px var(--face);margin:0 0 8px}
+#today.spatial #dayDesk #sceneClock{display:block;border-radius:var(--pill-radius);font-size:16px;font-variant-numeric:tabular-nums;color:var(--green)}
+#today.spatial #dayDesk #sceneClock:hover{background:var(--surface)}
+@media(min-width:1000px){
+ #today.spatial #dayScroll{padding:0}
+ #today.spatial #dayDesk{max-width:1900px;padding:0}
+ #today.spatial #dayGrid{display:block}
+ #today.spatial .dayHead{position:absolute;top:18px;left:9%;padding:5px 8px 5px 16px;border-radius:28px;gap:16px;max-width:60%}
+ #today.spatial .dayHead>div:first-child{min-width:0}
+ #today.spatial .dayHead h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:17vw;margin:0}
+ #today.spatial .dayHead>div:first-child:has(#goalLine[hidden]){display:flex;align-items:center;gap:14px}
+ #today.spatial #dateCaption{display:none}
+ #today.spatial .dayNav{background:none;box-shadow:none;padding:0;flex:none}
+ #today.spatial #goalLine{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #today.spatial #dayDesk #sceneClock{background:var(--green);border-radius:50px;color:var(--surface);border:0;padding:12px 20px;box-shadow:0 8px 20px #0003}
+
+
+ #today.spatial #totals{grid-template-columns:1fr 1fr;gap:10px}
+ #today.spatial #totals button{border:none;gap:2px;padding:0}
+ #today.spatial #totals button:first-child{grid-column:span 2;flex-direction:row;justify-content:space-between;align-items:center}
+ #today.spatial #totals button:last-child{display:none}
+ #today.spatial #totals strong{font-size:19px}
+ #today.spatial #totals button:first-child strong{font-size:clamp(22px,2vw,30px);color:var(--green)}
+ #today.spatial #week h2{font-size:13px;margin:13px 0 0;border-top:1px solid var(--line);padding-top:8px}
+ #today.spatial #bars{height:67px}
+ #today.spatial #bars i{height:calc(2px + 40px * var(--ratio));width:38%;border-radius:5px}
+ #today.spatial #bars span{display:none}
+ #today.spatial #breakdown{margin:0;padding-top:8px}
+
+
+
+ #today.spatial #revisit span{-webkit-line-clamp:2;margin:5px 0;line-height:1.55}
+ #today.spatial #revisit strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #today.spatial #memory h2{font-size:15px;margin-bottom:4px;color:var(--green)}
+
+ #today.spatial #dayGrid #resume{color:var(--on-book);
+ background:linear-gradient(118deg,#ffffff0a,#0002),color-mix(in srgb,var(--railGround) max(83%,var(--glass)),transparent);--line:#fff4}
+ #today.spatial #resume :is(h2,small,.emptyRack,.bookContinue){color:inherit}
+ #today.spatial #resume :is(h2 button,.bookContinue:hover,.emptyRack:hover){background:#ffffff19;color:inherit}
+ #today.spatial #recents{display:grid;grid-template-columns:60% minmax(0,1fr);gap:4%;align-items:center}
+ #today.spatial .miniRack{background:linear-gradient(transparent,#0002);padding-inline:2px}
+ #today.spatial .miniRack:has(.emptyRack){grid-column:span 2}
+ #today.spatial .bookDetail:not(:empty){flex-direction:column;align-items:start;margin:0;padding:0;border:0}
+ #today.spatial .bookContinue{width:100%}
+ #today.spatial .bookContinue strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;margin-bottom:6px}
+ #today.spatial .bookContinue i{background:linear-gradient(90deg,var(--on-book) var(--progress),var(--line) 0)}
+ #today.spatial .readOn{background:var(--on-book);color:var(--railGround)}
+ #today.spatial #dayDesk #sceneClock:hover{background:var(--green);filter:brightness(1.1)}
+ #today.spatial #dayError{position:absolute;top:0;left:50%;background:var(--surface)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html[data-desk-motion=full] #today[data-scene] :is(#dayGrid>section,.recentSlip,#sceneClock):hover{
+ z-index:2;transform:translateY(var(--lift)) scale(var(--hover-scale));box-shadow:inset 0 1px #fff3,0 24px 50px -6px var(--shade)}
+}
+@media(max-width:999px){
+ #today.spatial #dayGrid{grid-template-columns:1fr}
+ #today.spatial #scores{padding:18px}
+ #today.spatial #week{margin-top:14px}
+
+ #today[data-scene] .dayHead{flex-wrap:wrap}
+}
+body.home:has(#today.spatial #planner[hidden] + #dayScroll #sceneClock:not([hidden])) #pomoCard{visibility:hidden}
+#today.spatial #scores #bars button:hover{background:var(--soft)}
+#today.spatial #dayGrid #resume .bookSpine{min-width:15px}
+@media(min-width:1000px) and (max-width:1100px){
+ #today.spatial #recents{grid-template-columns:62% minmax(0,1fr)}
+ #today.spatial .bookFace{width:94px}
+}
+
+#deskPrefsTabs{display:flex;background:var(--tint);padding:4px;border-radius:var(--control-radius);margin:12px 0}
+#deskPrefsTabs button{flex:1;color:var(--muted)}
+#deskPrefsTabs [aria-pressed=true]{background:var(--surface);color:var(--green);box-shadow:0 1px 5px #0001}
+#cardOptions p{font-size:13px;line-height:1.6;color:var(--muted)}
+#modules>div{padding:2px 0}
+#modules label,#cardOptions>label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#modules>div:not(:has(input:checked)){color:var(--muted)}
+#sceneOptions{padding:12px 0}
+#today:not(.spatial) #dayGrid{margin-top:20px}
+#today:not(.spatial) #sceneClock{display:block;background:var(--green);color:var(--surface);padding:10px 16px;border-radius:30px}
+#today #dayGrid #year{width:min(100%,330px);justify-self:center;align-self:start;padding:15px 18px}
+#today #year h2{font-size:16px;margin:0 0 12px}
+#today #year small{font-size:var(--card-caption)}
+#year #heat button{max-width:none;border-radius:3px}
+#heat button:last-child{outline:1px solid var(--green);outline-offset:1px}
+
+@media(prefers-reduced-motion:no-preference){
+ html[data-desk-motion=full] #rail button>svg{
+  pointer-events:none;transform:translateY(var(--dock-shift,0px)) scale(var(--dock-scale,1));transform-origin:center;
+  transition:transform .23s cubic-bezier(.2,.85,.3,1.25)
+ }
+}
+#today:has(#planner[hidden])>header{background:transparent!important;backdrop-filter:none!important;border:none;position:relative;z-index:5}
+#today:has(#planner[hidden])>header>:not(#layoutTools){display:none}
+#arrange svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+#today #arrange{display:grid;place-items:center;padding:6px}
+#editLayout{background:var(--tint);color:var(--green)}
+#layoutTools{display:flex;align-items:center;gap:6px;margin:auto;background:var(--surface);border-radius:20px;padding:3px 7px;-webkit-app-region:no-drag;box-shadow:0 4px 20px #0002}
+#layoutTools output{font-variant-numeric:tabular-nums;min-width:78px}
+#today #layoutSave{background:var(--green);color:var(--surface);border-radius:16px}
+#dayDesk{position:relative}
+.layoutLayer{position:absolute;inset:0;z-index:12;touch-action:none;user-select:none;cursor:move}
+.layoutFrame{position:absolute;outline:2px solid var(--green);border-radius:18px;box-shadow:0 0 0 4px #fff8}
+.layoutFrame i{position:absolute;width:14px;height:14px;translate:-50% -50%;border:2px solid var(--green);border-radius:50%;background:var(--surface)}
+#today.layingOut :is(#dayGrid>section,#sceneClock){transform:none!important;transition:none!important}
+#today .layoutSelected{z-index:8!important}
+body.home:has(#today.layingOut) #rail{pointer-events:none}
+@media(max-width:850px){#layoutSize{display:none}#layoutTools{gap:1px}}
+#rail button{position:relative}
+#dayGrid>section,#sceneClock{position:relative}
+.clickWave{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:4;color:var(--green)}
+.clickWave i{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,transparent 79%,currentColor 96%,transparent);opacity:0}
+#rail .clickWave,#resume .clickWave,#sceneClock .clickWave{color:#ffedbf}
+#rail .clickWave i{background:radial-gradient(closest-side,transparent 58%,currentColor 93%,transparent)}
+#rail .clickWave{opacity:.65}
+#today .clickWave{opacity:.43}
+body{
+ --card-radius:21px;--control-radius:12px;--pill-radius:60px;--card-pad:18px;--card-tight:12px;
+ --card-heading:18px;--card-caption:12px;--card-text:14px;--glass-floor:74%;
+ --on-book:color-mix(in srgb,white 94%,var(--green));--lift:-5px;--hover-scale:1.028;
+ --press-scale:.985;--warning:#c42b1c;--warning-ink:white;
+ --scroll-thumb:color-mix(in srgb,var(--muted) 56%,transparent)
+}
+body:not(.tabbed) #windowButtons{
+ top:4px;right:7px;height:34px;padding:1px;gap:1px;border:1px solid var(--line);border-radius:var(--pill-radius);
+ background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);box-shadow:0 3px 12px #0002
+}
+body:not(.tabbed) #windowButtons:before{display:none}
+body:not(.tabbed) #windowButtons button{
+ color:var(--ink);width:40px;border-radius:var(--pill-radius);transition:background .15s,color .15s
+}
+body:not(.tabbed) #windowButtons button:is(:hover,:focus-visible){background:var(--tint);color:var(--green)}
+body:not(.tabbed) #windowButtons #exit:is(:hover,:focus-visible){background:var(--warning);color:var(--warning-ink)}
+body.home #windowButtons button:active{scale:.94}
+#dayDesk.managed{padding:var(--desk-margin)}
+#dayDesk.managed #dayGrid{display:contents}
+#today #dayDesk.managed :is(#dayGrid>section,#sceneClock){position:absolute;margin:0}
+#today #dayDesk.managed #dayGrid>section{padding:var(--inset,var(--card-pad));font-size:var(--card-text);border-radius:var(--card-radius)}
+#dayDesk [data-density=compact]{--inset:var(--card-tight);--card-heading:16px}
+#today #dayDesk.managed #sceneClock{white-space:nowrap;overflow:visible;padding-inline:10px;border-radius:var(--pill-radius)}
+#today #dayGrid>section>h2{font-size:var(--card-heading);margin-bottom:10px}
+#dayGrid>section[data-overflow=list]{display:flex;flex-direction:column}
+#dayGrid>section[data-overflow=list]>:is(h2,form){flex:none}
+#dayGrid #addPlan input,#tasks label{min-width:0}
+#tasks,.recentList{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain}
+#today :is(#dayScroll,#tasks,.recentList){scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+#today :is(#dayScroll,#tasks,.recentList)::-webkit-scrollbar-button{display:none;width:0;height:0}
+#today #tasks p,#today .recentList p{padding:0;margin:4px 0}
+#today #dayGrid #recentNotes .dayNote{padding:6px 2px}
+#today #dayGrid #recentNotes .dayNote small{font-size:var(--card-caption)}
+#dayDesk.managed #year{display:flex;flex-direction:column}
+#dayDesk.managed #year #heat{flex:1;min-height:0;grid-template-rows:1fr 1fr}
+#dayDesk.managed #year #heat button{aspect-ratio:auto}
+#today #dayDesk.managed #year h2{font-size:16px;margin-bottom:8px}
+#today #dayDesk.managed #year[data-density=compact] h2{font-size:14px}
+#today .managed #memory #revisit strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#today .managed #memory #revisit span{display:-webkit-box;-webkit-line-clamp:2;line-height:1.5;margin:4px 0}
+#today .managed #memory[data-density=compact] #revisit span{-webkit-line-clamp:1}
+#today .managed #memory[data-density=compact] #revisit small{display:none}
+#today .managed #memory h2{font-size:15px;margin-bottom:6px}
+#today .managed #week #bars{height:66px;margin:4px 0 0}
+#today .managed #bars i{height:calc(2px + 39px * var(--ratio))}
+#today .managed #bars span{display:none}
+#today .managed #bars small{font-size:11px;white-space:nowrap}
+#today .managed #scores[data-density=compact] #totals{gap:6px}
+#today .managed #scores[data-density=compact] #totals strong{font-size:16px}
+#today .managed #scores[data-density=compact] #week h2{margin:8px 0 0;padding-top:5px}
+#today .managed #scores #breakdown{margin:6px 0 0;line-height:1.5;padding:0}
+#today .managed :is(#resume,#scores){container-type:inline-size}
+@container(max-width:540px){
+ #today:not(.spatial) .managed #totals{grid-template-columns:1fr 1fr;gap:4px}
+ #today:not(.spatial) .managed #totals button{padding:0 3px;gap:0}
+ #today:not(.spatial) .managed #totals strong{font-size:16px}
+}
+#today .managed #resume #recents{display:grid;grid-template-columns:60% minmax(0,1fr);gap:4%;align-items:center}
+#today .managed #resume .miniRack:has(.emptyRack){grid-column:1/-1}
+#today .managed #resume .bookDetail:not(:empty){flex-direction:column;align-items:start;margin:0;padding:0;border:0}
+#today .managed .bookContinue{width:100%;min-width:0}
+#today .managed .bookContinue strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
+#today .managed #resume[data-density=compact] .miniRack{height:153px;padding-inline:2px}
+#today .managed #resume[data-density=compact] .bookFace{height:126px;width:88px}
+#today .managed #resume .bookSpine{min-width:15px}
+#today .managed #resume[data-density=compact] .bookContinue strong{-webkit-line-clamp:2;font-size:15px}
+@container(max-width:400px){
+ #today .managed #resume #recents{grid-template-columns:minmax(0,1fr) 116px;gap:8px}
+ #today .managed #resume .miniRack{justify-content:start;overflow-x:auto;scrollbar-width:thin}
+ #today .managed #resume .bookSpine{flex:none;width:22px}
+}
+
+
+
+
