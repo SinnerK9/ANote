@@ -1,0 +1,8 @@
+#launch{position:fixed;inset:0;z-index:2147483647;background:var(--cover,var(--railGround));pointer-events:auto;user-select:none;-webkit-app-region:no-drag}
+#launch.ready{background:transparent}
+#launch svg{display:block;width:100%;height:100%;pointer-events:none}
+#launch .veil{fill:var(--cover)}
+html[data-launch] body :is(#dayScroll,#today>header,#windowButtons,#rail,#pomoCard,#deskTabs){opacity:var(--entry,0)!important}
+html[data-launch] body{pointer-events:none}
+html[data-launch] #today>header{-webkit-app-region:no-drag}
+html[data-launch] #launch{pointer-events:auto}
