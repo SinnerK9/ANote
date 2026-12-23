@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN" data-launch>
+<meta charset="utf-8">
+<title>ANote</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vditor/dist/index.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shelf.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="library-view.css">
+<link rel="stylesheet" href="pomodoro.css">
+<link rel="stylesheet" href="today.css">
+<link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="knowledge.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="vista.css">
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="launch.css">
+<body>
+<div id="launch" aria-hidden="true"></div>
+<div id="windowButtons" hidden><button id="minimize" title="最小化"></button><button id="maximize" title="最大化"></button><button id="exit" title="关闭"></button></div>
+<div id="rail" aria-label="工作区">
+<button id="menu" title="收起或展开侧栏 (Ctrl + \)"></button>
+<button id="homeMode" title="今日 · Ctrl + 1"></button>
+<button id="plannerMode" title="学习计划 · Ctrl + 6"></button>
+<button id="notesMode" title="笔记"></button>
+<button id="shelfMode" title="知识库"></button>
+<button id="quickSearch" title="全局搜索 (Ctrl + Shift + F)"></button>
+<button id="ideaMode" title="快速记录 · Ctrl + Shift + I"></button>
+<button id="questionMode" title="问题库 · Ctrl + 7"></button>
+<button id="pomoMode" title="番茄钟" aria-label="番茄钟" aria-controls="pomo"></button>
+<button id="formatBar" title="显示或隐藏排版工具"></button>
+<button id="studioMode" title="工作台 · Ctrl + 0"></button>
+<div class="spacer"></div>
+<button id="appearance" title="外观与字体"></button>
+<button id="cloud" title="网盘备份"></button>
+<button id="backup" title="导出 ZIP 备份"></button>
+</div>
+<aside id="sidebar">
+<header><strong id="scope">我的笔记</strong><div class="spacer"></div>
+<button id="create" title="新建笔记 (Ctrl + N)"></button>
+<button id="folder" title="新建分类"></button>
+<button id="fold" title="折叠所有分类"></button></header>
+<details id="formatPanel" hidden><summary>排版工具</summary><div id="formatDock" class="vditor"></div></details>
+<details id="documents" open hidden><summary>打开的资料</summary><div id="tabs"></div></details>
+<details id="readerPanel" open><summary>阅读工具</summary><div id="readingTools"><button id="prior">‹</button><input id="page" type="number" min="1" value="1" aria-label="页码"><span id="total"></span><button id="following">›</button><button id="minus">A−</button><select id="pdfZoom" hidden aria-label="PDF 缩放" title="百分比相对于适合宽度"><option value="fit">整页</option><option value="1">适宽</option></select><button id="expand">A＋</button><button id="bookmark">书签</button><button id="connect">关联</button><button id="ocr" hidden title="在本机识别本页文字，适用于扫描件">识别</button><button id="quote" class="primary">摘录</button></div></details>
+<div id="findRow"><input id="search" type="search" placeholder="筛选当前分类的笔记" aria-label="筛选当前分类的笔记"></div>
+<div id="filters"></div>
+<nav id="tree" aria-label="分类与笔记"></nav>
+<div id="sideGrip" title="拖动调整侧栏宽度"></div>
+</aside>
+<div id="shelf" hidden>
+<header><strong id="libraryTitle">藏书室</strong><span id="stats"></span>
+<div id="bookSearch" role="search"><select id="bookScope" aria-label="检索范围"><option value="title">书目</option><option value="text">全文</option></select><input id="findBook" type="search" aria-label="搜索资料" placeholder="书架、书名或作者"><button id="full" title="搜索"></button></div>
+<button id="addRoot" class="primary">＋ 新建书架</button><button id="libraryMore" title="更多操作" aria-haspopup="menu"></button></header>
+<div hidden><button id="refresh">刷新</button><button id="sources">管理目录</button><button id="graph">关联图</button></div>
+<div id="shelfTabs"><button data-list="all">全部</button><button data-list="recent">最近阅读</button><button data-list="marks">有书签</button><span class="spacer"></span><select id="rootFilter" title="筛选目录" aria-label="资料目录"></select><select id="sortBooks" title="资料排序" aria-label="排序"><option>按名称</option><option>最近打开</option><option>按格式</option></select><select id="kind" title="切换视图" aria-label="显示方式"><option>网格</option><option>文件</option><option>文献</option><option selected>藏书室</option></select></div>
+<div id="stacks" hidden></div><div id="results"></div><div id="pager"></div>
+</div>
+<div id="reader" hidden>
+<header><button id="backShelf">‹ 书库</button><span id="bookTitle"></span><button id="split">分屏笔记</button><button id="endReading" title="返回笔记">笔记</button><button id="readMore" title="摘录、书签与更多阅读操作"></button></header>
+<div id="paper"></div>
+<input type="range" aria-label="阅读进度" id="readProgress" min="1" max="2" value="1" hidden>
+<div id="caption"></div>
+</div>
+<div id="resize"></div>
+
+<main>
+<header><div id="trail"><span id="crumbPath"></span><span id="crumb"></span></div>
+<button id="attach" hidden title="插入图片或附件"></button><input type="file" id="files" multiple hidden>
+<button id="outlineToggle" hidden title="本文大纲 (Ctrl + Shift + O)" aria-controls="outline"></button>
+<button id="focusWrite" hidden title="专注写作 (F8)"></button>
+<button id="remove" hidden title="更多笔记操作"></button></header>
+<div id="empty" hidden><h2>还没有笔记</h2><button id="start" class="primary">新建笔记</button><kbd>Ctrl + N</kbd></div>
+<div id="noteArea"><div id="writing"><article hidden>
+<textarea id="title" rows="1" placeholder="无标题" maxlength="150" aria-label="标题"></textarea>
+<div id="metadata"><time id="updated"></time><div id="tags"></div><button id="related" aria-controls="references" aria-expanded="false" hidden></button></div>
+<div id="references"></div>
+<div id="noteExtras" hidden></div>
+<div id="mentions" hidden></div>
+<div id="editor"></div>
+</article></div>
+<aside id="outline" hidden aria-label="摘录与大纲">
+<div><button id="clipsTab">关联摘录</button><button id="headsTab">大纲</button><button id="closeOutline" title="收起侧栏"></button></div>
+<nav id="sections"></nav><nav id="clips" hidden aria-label="引用索引"></nav></aside>
+</div>
+<footer id="saveBar"><span id="status" role="status">正在打开笔记库…</span><button id="retry" hidden>重试</button><button id="copy" hidden>复制草稿</button><span id="wordCount"></span></footer>
+</main>
+<div id="selectionTools" hidden role="toolbar" aria-label="选中文字操作"></div>
+<div id="paperTools" hidden role="toolbar" aria-label="阅读选区"><button id="askPaper">提问</button><button id="editClip">编辑摘录</button><button id="takeClip">摘录到笔记</button></div>
+<div id="context" role="menu" hidden></div>
+<div id="submenu" role="menu" hidden></div>
+<dialog id="renameNote"><form id="renameForm"><h3>重命名笔记</h3><input id="noteName" maxlength="150" aria-label="笔记标题"><div class="actions"><button type="button" data-close>取消</button><button class="primary">确定</button></div></form></dialog>
+<dialog id="preferences"><h3>百度网盘 · 文件夹备份</h3>
+<p>在百度网盘客户端将下方目录设为自动备份目录。ANote 只负责单向更新本地副本，不登录网盘。</p>
+<div id="destination"></div><button id="target">选择备份位置…</button>
+<label><input type="checkbox" id="enabled"> 开启自动备份</label>
+<fieldset><legend>备份内容</legend>
+<label><input type="checkbox" disabled checked> 全部笔记和附件 · 必选</label>
+<label><input type="checkbox" id="classifications"> 虚拟分类</label>
+<label><input type="checkbox" id="reading"> 阅读进度和书签</label>
+<label><input type="checkbox" id="links"> 笔记与资料的关联</label>
+<label><input type="checkbox" id="studyLog"> 学习统计、项目、日程和会话（含心得）</label>
+<div id="include"></div></fieldset>
+<p>原件默认不复制。备份未加密，取消勾选或删除原文不会清除已有副本。写入状态不代表云端上传结果。</p>
+<div id="syncInfo"></div><div class="actions"><button data-close>关闭</button><button class="primary" id="savePrefs">保存设置并应用</button></div></dialog>
+<dialog id="sourceBox"><h3>资料目录</h3><p>包含子文件夹。移除目录只停止索引，不删除原文件。</p><div id="directories"></div><div class="actions"><button data-close>完成</button></div></dialog>
+<dialog id="lookup"><h3 id="lookupTitle"></h3><div id="lookupList"></div><div class="actions"><button data-close>关闭</button></div></dialog>
+<dialog id="excerpt"><h3 id="excerptTitle"></h3><p>可删去页眉、页脚或多余文字。全部内容和出处将作为一个引用块插入。</p>
+<div id="ocrChoice"><span id="ocrName" role="status"></span><button id="retryOcr">更换识别引擎</button></div>
+<textarea id="excerptText" aria-label="摘录内容"></textarea>
+<div class="actions"><button id="extendExcerpt">＋ 续接下一页</button><button id="undoExtend" hidden>撤回续接</button><button id="mergeLines">合并断行</button><span class="spacer"></span><button data-close>取消</button><button class="primary" id="excerptConfirm">选择笔记</button></div></dialog>
+<button id="quoteGrip" hidden title="拖动整块引用 · Alt + ↑ / ↓ 移动" aria-label="拖动整块引用"></button>
+<div id="quoteDrop" hidden></div>
+<dialog id="quoteDialog" aria-labelledby="quoteTitle">
+<form id="quoteForm">
+<h3 id="quoteTitle">新建引用块</h3>
+<label for="quoteBody">摘录内容</label>
+<textarea id="quoteBody" autofocus required placeholder="输入或粘贴摘录，可分段，也可使用 Markdown"></textarea>
+<label for="quoteSource">出处 <span>选填</span></label>
+<input id="quoteSource" placeholder="例如《艺术与视知觉》 · 第 8–9 页">
+<div id="quoteHint"></div>
+<div class="actions"><button type="button" data-close>取消</button><button class="primary" id="quoteSave" title="Ctrl + Enter">插入引用</button></div>
+</form>
+</dialog>
+<dialog id="linkDialog"><h3>选择目标笔记</h3><input type="search" id="noteQuery" placeholder="搜索笔记"><div id="targets"></div><div class="actions"><button data-close>取消</button><button id="newTarget" class="primary">新建笔记</button></div></dialog>
+<dialog id="manage">
+<h3 id="selected"></h3>
+<button id="child">＋ 新建子分类</button>
+<button id="rename">重命名</button>
+<button id="discard" class="danger">删除分类</button>
+<button data-close>取消</button>
+</dialog>
+<dialog id="naming">
+<form id="folderForm">
+<h3 id="heading"></h3>
+<label>上级分类<select id="parent"></select></label>
+<label>分类名称<input id="name" required maxlength="60" autocomplete="off" placeholder="例如　文学"></label>
+<div id="error" class="danger" role="alert"></div>
+<div class="actions"><button type="button" data-close>取消</button><button class="primary" id="submit">确定</button></div>
+</form>
+</dialog>
+<dialog id="picker">
+<h3>笔记分类</h3>
+<p>可同时勾选多个分类，取消全部勾选后归入「未分类」。</p>
+<div id="options"></div>
+<div class="actions"><button id="addHere">＋ 新建分类</button><button data-close>取消</button><button id="apply" class="primary">完成</button></div>
+</dialog>
+<dialog id="confirmBox">
+<h3 id="question"></h3>
+<p id="detail"></p>
+<div class="actions"><button data-close autofocus>取消</button><button id="accept">确认删除</button></div>
+</dialog>
+<dialog id="look" aria-labelledby="lookTitle">
+<h3 id="lookTitle">外观与字体</h3>
+<div id="themes" role="group" aria-label="全局主题"></div>
+<div id="typeSample"><strong>观看的方式</strong><div>在纸页之间，留一点空白给自己的想法。</div></div>
+<label>笔记与阅读字体<select id="typeface"><option value="serif">思源宋体 · Noto Serif SC</option><option value="sans">微软雅黑</option><option value="kai">楷体</option><option value="fang">仿宋</option><option value="song">宋体</option></select></label>
+<label>字号<input id="typeSize" type="range" min="14" max="24"><output></output></label>
+<label>行距<input id="lineSpace" type="range" min="1.4" max="2.4" step=".1"><output></output></label>
+<label>段间距<input id="paraGap" type="range" min="0" max="36" step="2"><output></output></label>
+<label>栏宽<input id="lineWidth" type="range" min="560" max="1040" step="20"><output></output></label>
+<label>分屏阅读<select id="splitScheme"><option value="">跟随全局主题</option></select></label>
+<label>藏书室<select id="roomScheme"><option value="">跟随全局主题</option></select></label>
+<label>页面动效<select id="motion"><option value="full">分层过渡</option><option value="soft">轻柔淡入</option><option value="off">关闭</option></select></label>
+<p>字体适用于笔记和文字类书籍。PDF 保留原版排印。</p>
+<div class="actions"><button id="styleReset">恢复默认</button><span class="spacer"></span><button data-close>取消</button><button class="primary" id="styleDone">保存</button></div>
+</dialog>
+<script id="vditorIconScript" src="vditor/dist/js/icons/ant.js"></script>
+<script src="vditor/dist/index.min.js"></script><script src="sidebar.js"></script><script src="app.js"></script><script src="pdf-flow.js"></script><script src="shelf.js"></script>
+<script src="workspace.js"></script>
+<script src="quotes.js"></script>
+<script src="writing.js"></script><script src="library-view.js"></script><script src="stacks.js"></script>
+<section id="pomo" hidden aria-label="番茄钟">
+<header><strong>番茄钟</strong><button id="pomoBack">返回工作区　Esc</button></header>
+<div class="timerStage">
+<div class="clockFace">
+<svg viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="148"/><circle cx="160" cy="160" r="148" pathLength="1" id="pomoArc"/><circle cx="160" cy="160" r="131" pathLength="60"/></svg>
+<span id="pomoState" role="status"></span><time id="pomoTime"></time><small id="pomoEnd"></small>
+</div>
+<form id="pomoForm">
+<h2>专注计时</h2>
+<button id="sessionLink" type="button" hidden></button>
+<fieldset id="pomoFields"><legend>倒计时长</legend>
+<div class="pomoValues">
+<label><input id="pomoHours" type="number" min="0" max="9999" value="0">时</label>
+<label><input id="pomoMinutes" type="number" min="0" value="25">分</label>
+<label><input id="pomoSeconds" type="number" min="0" value="0">秒</label>
+</div>
+<div id="pomoPresets"></div></fieldset>
+<label class="pomoOption"><input type="checkbox" id="pomoSound" checked>结束时播放提示音</label>
+<div class="pomoActions"><button type="submit" id="pomoToggle"></button><button type="button" id="pomoReset">重置</button></div>
+<button type="button" id="pomoDock">恢复浮卡默认位置和大小</button>
+</form></div></section>
+<section id="pomoCard" hidden aria-label="番茄钟浮卡">
+<div id="pomoGrip" title="拖动浮卡，双击恢复默认位置">⠿</div>
+<button id="pomoOpen" title="打开番茄钟"><small></small><time></time></button>
+<button id="pomoPause"></button><div id="pomoSize" title="拖动调整大小"></div>
+</section>
+<section id="today" hidden aria-label="学习仪表盘">
+ <div id="sceneSurface" aria-hidden="true"><img id="sceneImage" alt="" hidden></div>
+ <header><strong id="deskTitle">今日</strong><button id="switchDesk">学习计划</button><button id="commands">快捷命令　Ctrl P</button><div id="layoutTools" hidden>
+ <select id="layoutCard" aria-label="选择卡片"></select><output id="layoutSize"></output>
+ <button id="layoutTimer" hidden>计时设置</button><button id="layoutReset">还原</button><button id="layoutCancel">取消</button><button id="layoutSave">保存布局</button>
+ </div></header>
+ <div id="planner" hidden>
+  <div id="projectPane"><div class="plLine"><strong>学习项目</strong><button id="addProject" title="新建项目">＋</button></div><div id="projectTree"></div></div>
+  <div id="planScroll"><div id="planDesk">
+   <div class="plLine"><h1 id="projectName"></h1><select id="planLayout" aria-label="计划布局" title="宽窗口自动并排，窄窗口始终纵向"><option value="auto">自动布局</option><option value="stack">纵向布局</option></select><button id="editProject">编辑项目</button><button id="newTask" class="primary">＋ 新建任务</button></div>
+   <div id="projectSummary"></div><div id="projectLinks"></div>
+   <div id="liveSession" hidden></div>
+   <div id="planColumns"><section><div class="plLine"><h2 id="monthName"></h2><button id="monthPrev" title="上个月">‹</button><button id="monthNow">今天</button><button id="monthNext" title="下个月">›</button></div>
+   <div id="monthGrid"></div></section><section>
+   <div class="plLine"><h2 id="agendaTitle"></h2><button id="slotsToggle" aria-expanded="false">时段排程</button><button id="allDates">全部任务</button></div>
+   <div id="daySlots" hidden></div>
+   <div id="agenda"></div>
+   <h2 id="sessionHeading">学习记录</h2><div id="sessions"></div></section></div>
+  </div></div>
+ </div>
+ <div id="dayScroll"><div id="dayDesk"><button id="sceneClock" title="开始或暂停计时，右键设置时长"></button>
+ <div class="dayHead"><div><small id="dateCaption"></small><h1 id="hello"></h1></div>
+ <div class="dayNav"><button id="dayPrev" title="前一天">‹</button><input id="dayPicker" type="date" aria-label="选择日期"><button id="dayNext" title="后一天">›</button><button id="dayNow">今天</button><button id="arrange" title="自定义主页"></button></div></div>
+ <p id="dayError" role="alert" hidden></p>
+ <div id="dayGrid">
+ <section id="scores"><h2 hidden>学习概览</h2><div id="totals"></div><div id="breakdown" hidden></div></section>
+ <section id="resume"><h2>继续学习</h2><div id="recents"></div></section>
+ <section id="plan"><h2>今日计划<small></small></h2><form id="addPlan"><input required maxlength="160" placeholder="添加一项计划" aria-label="计划内容"><button title="添加计划">＋</button></form><div id="tasks"></div></section>
+ <section id="week"><h2>七日趋势<select id="series" aria-label="统计指标"><option value="focus">专注时长</option><option value="written">自主书写</option><option value="read">阅读时长</option><option value="active">活跃时长</option></select></h2><div id="bars"></div></section>
+ <section id="memory"><h2>翻一页旧笔记<button id="shuffle">换一篇</button></h2><button id="revisit"></button></section>
+ <section id="recentNotes" class="recentSlip"></section>
+ <section id="year"><h2>学习足迹<small></small></h2><div id="heat"></div></section>
+ </div></div></div>
+</section>
+<dialog id="deskPrefs"><h3>自定义主页</h3>
+<div id="deskPrefsTabs"><button id="cardTab" type="button">显示卡片</button><button id="sceneTab" type="button">背景与外观</button></div>
+<div id="cardOptions">
+<button id="editLayout">调整卡片大小与位置</button>
+<div id="modules"></div>
+<label><input type="checkbox" id="showClock"> 专注计时</label>
+<p>右键卡片可直接调整大小与位置。调整顺序或设为整行后，主页会按列表顺序排列。</p>
+</div>
+<div id="sceneOptions" hidden><label><input id="startupHome" type="checkbox">启动时显示今日</label><label>主页背景<select id="deskScene"><option value="auto">跟随全局主题</option><option value="linen">纸间光影</option><option value="jade">纸间光影 · 青瓷</option><option value="walnut">纸间光影 · 黄昏</option><option value="mist">雾林湖畔</option><option value="night">雾林湖畔 · 月夜</option><option value="custom">自选图片</option><option value="plain">简洁纯色</option></select></label><input id="landscapeFile" type="file" accept="image/jpeg,image/webp,image/png" hidden>
+<label><input id="sunClock" type="checkbox"> 随时间调整场景（仅跟随主题时）</label>
+<div id="sceneControls"><label>卡片浓度<input type="range" min="56" max="98" id="glass"></label><label>背景亮度<input type="range" min="55" max="115" id="exposure"></label><label>模糊程度<input type="range" min="0" max="36" id="frost"></label></div>
+</div><button id="restoreScene">恢复推荐布局与背景</button><div class="actions"><button data-close>取消</button><button id="saveDesk" class="primary">保存</button></div></dialog>
+<dialog id="palette"><input type="search" placeholder="搜索功能或操作" aria-label="搜索命令"><div></div></dialog>
+<dialog id="planDialog"><form id="planForm"></form></dialog>
+<dialog id="knowledge">
+<div id="hubTabs"></div>
+<div id="hubSearch"><select id="hubScope" aria-label="搜索范围"><option value="">全部</option><option>笔记</option><option>摘录</option><option>书籍</option><option>任务</option></select><input type="search" id="hubQuery" aria-label="全局搜索"><button id="deepSearch">检索书籍正文</button><button id="hubAdd" class="primary">新建</button></div>
+<div id="hubFilters"></div><div id="hubResults"></div>
+<div id="hubFooter"><span id="hubCount"></span><small>↑ ↓ 选择　Enter 打开</small><button id="hubKey">系统快捷键</button><select id="captureKey" aria-label="全局快速记录" hidden><option value="0">关闭系统快捷键</option><option value="32">Ctrl + Alt + 空格</option><option value="73">Ctrl + Alt + I</option><option value="74">Ctrl + Alt + J</option></select><button id="hubClose">关闭　Esc</button></div>
+</dialog>
+<dialog id="ideaBox"><form id="ideaForm">
+<h3 id="ideaHeading"></h3><input id="ideaTitle" maxlength="150" aria-label="标题">
+<textarea id="ideaText" aria-label="内容"></textarea><div id="ideaSource"></div>
+<div class="actions"><small id="ideaHint"></small><button type="button" id="ideaCancel">取消</button><button id="ideaSave" class="primary">保存</button></div>
+</form></dialog>
+<script src="planner.js"></script><script src="card-geometry.js"></script><script src="card-layout.js"></script><script src="today.js"></script><script src="pomodoro.js"></script><script src="knowledge.js"></script>
+<dialog id="studio"><header><strong>工作台</strong><span id="vaultCaption"></span><button id="dismissStudio" title="关闭">×</button></header><div class="studioBody"><nav id="studioNav"></nav><section id="studioPanel"></section></div></dialog>
+<nav id="deskTabs" hidden></nav><div id="linkSuggest" hidden></div>
+<section id="comparison" hidden><header></header><div id="secondView"></div></section>
+<script src="desk-tabs.js"></script><script src="roam.js"></script><script src="connections.js"></script><script src="insights.js"></script><script src="studio.js"></script>
+<script src="research.js"></script><script src="motion.js"></script>
+<script src="tables.js"></script>
+<script src="gsap.min.js"></script><script src="brand.js"></script><script src="launch.js"></script>
+</body></html>
+
+
+
+
