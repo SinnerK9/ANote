@@ -1,0 +1,89 @@
+body.home #rail #plannerMode.active{background:#ffffff24;box-shadow:inset 2px 0 #edcd88;color:white}
+#planner{display:flex;flex:1;min-height:0}
+#projectPane{width:clamp(182px,18vw,270px);background:var(--surface);padding:18px 12px;overflow:auto;border-right:1px solid var(--line)}
+.plLine,#liveSession,#sessions button{display:flex;gap:9px;align-items:center}
+.plLine>:first-child:not(input):not(.taskGrip),#liveSession strong,#sessions strong,.taskDetails{flex:1;min-width:0;overflow-wrap:anywhere}
+#projectPane>.plLine{padding:0 6px 10px 12px}
+#projectPane .plLine button{font-size:18px;color:var(--green)}
+#projectTree button{width:100%;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:3px}
+#projectTree button[aria-pressed=true],#planner .startStudy,#projectLinks button,#sessionLink{background:var(--tint);color:var(--green)}
+#projectTree button[aria-pressed=true]{font-weight:600}
+#planScroll{container:plan / inline-size;flex:1;min-width:0;overflow:auto;scrollbar-width:thin}
+#planDesk{max-width:1340px;margin:auto;padding:22px clamp(18px,3cqw,42px) 28px}
+#today #projectName{font-size:28px;margin:0}
+#projectSummary{margin:8px 0;color:var(--muted);font-size:13px}
+#liveSession{background:var(--tint);padding:12px 16px;color:var(--green);border-radius:10px;margin:18px 0}
+#planner h2,#planDialog h2{font:700 20px/1.5 var(--face);margin:22px 0 12px}
+#planner .plLine:has(h2) button{margin-top:9px}
+#planDesk .primary,#planForm .primary{background:var(--green);color:var(--surface)}
+#planDesk .primary:hover,#planForm .primary:hover{filter:brightness(1.14)}
+#monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;gap:3px}
+#monthGrid small{text-align:center;padding:3px}
+#monthGrid button{display:flex;align-items:center;flex-direction:column;justify-content:center;border-radius:6px;font-variant-numeric:tabular-nums;padding:0;line-height:18px;height:clamp(38px,5.4vh,48px)}
+#monthGrid button:after{content:'';height:14px}
+#monthGrid button:has(span):after{display:none}
+#monthGrid span{font-size:11px;line-height:14px;color:var(--green);background:var(--tint);padding-inline:3px;border-radius:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#monthGrid button.complete span{background:var(--green);color:var(--surface)}
+#monthGrid button[aria-pressed=true] span{color:var(--surface);background:transparent}
+#monthGrid button.now[aria-pressed=true]{outline:1px solid var(--green);outline-offset:1px}
+#planColumns{display:grid;grid-template-columns:minmax(0,1fr);column-gap:clamp(20px,3cqw,40px)}
+#planColumns>section{min-width:0}
+#planColumns>section>.plLine{min-height:56px}
+#planner #planColumns .plLine h2,#planner #planColumns .plLine button{margin-block:0}
+#planDesk:has([data-layout=stack]){max-width:890px}
+@container plan (min-width:840px){
+ #planColumns[data-layout=auto]{grid-template-columns:minmax(330px,39fr) minmax(420px,61fr)}
+}
+#planLayout,#hubScope{font:inherit;font-size:14px;padding:6px 9px;border-radius:7px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);margin:0;width:auto}
+.projectConfig{margin-top:18px;border-top:1px solid var(--line);padding-block:12px 2px}
+.projectConfig summary{font-size:14px;cursor:pointer;color:var(--green)}
+.resField>div:not(.choices) button{position:relative;padding-right:26px}
+.resField>div:not(.choices) button:after{content:'×';position:absolute;right:8px}
+#planForm input[aria-label="项目名称"]{font:600 18px/1.5 var(--face);padding:10px}
+@container plan (max-width:600px){
+ #planDesk>.plLine{flex-wrap:wrap}
+ #planDesk #projectName{flex-basis:100%}
+}
+#monthGrid .outside{opacity:.52}
+#monthGrid .now{box-shadow:inset 0 0 0 1px var(--green)}
+#monthGrid button[aria-pressed=true]{background:var(--green);color:var(--surface);font-weight:700}
+#agenda,#sessions{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:5px 16px}
+#agenda .emptyPlan{width:100%;padding:18px;color:var(--green)}
+.agendaRow{padding:11px 0}
+.agendaRow+.agendaRow,#sessions button+button{border-top:1px solid var(--line)}
+.agendaRow .plLine{cursor:grab}
+.agendaRow input{accent-color:var(--green);width:16px;height:16px;flex:none}
+.agendaRow label{margin:7px 0 0 27px;display:flex;gap:7px;color:var(--muted);overflow-wrap:anywhere}
+.taskDetails button{font:600 16px/1.5 var(--face);text-align:left;padding:1px 0;overflow-wrap:anywhere}
+.checked .taskDetails button,.agendaRow label:has(:checked){text-decoration:line-through;color:var(--muted)}
+#today .taskDetails small{display:block;font-size:12px;margin-top:4px}
+#today .overdue small{color:#c9664e}
+#sessions button{width:100%;text-align:left;padding:12px 0}
+#sessions>small{display:block;padding:13px 0}
+#sessionLink{margin-bottom:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#planDialog{width:min(570px,94vw);background:var(--surface);color:var(--ink);max-height:91vh;overflow:auto;padding:22px 26px;scrollbar-width:thin}
+#planDialog h2{margin:0 0 12px;overflow-wrap:anywhere}
+#planForm label{font-size:13px;display:block;color:var(--muted);margin-top:9px}
+#planForm :is(input:not([type=checkbox]),textarea,select),#projectLinks input{font:14px/1.45 "Microsoft YaHei UI",sans-serif;padding:7px 10px;display:block;width:100%;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:7px;margin:4px 0 0}
+#planForm input[type=checkbox]{accent-color:var(--green);margin-left:10px}
+#planForm textarea{resize:vertical;min-height:65px}
+#planForm .actions{margin-top:16px}
+#planForm .danger{margin-right:auto}
+.plPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plPair>*{min-width:0}
+.resField button,.sessionMaterials button,#projectLinks button{display:block;width:100%;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
+.resField>div:not(.choices) button,.sessionMaterials button{color:var(--green);background:var(--tint);margin-top:5px}
+.choices,#projectLinks details div{max-height:156px;overflow:auto;scrollbar-width:thin}
+#projectLinks summary{cursor:pointer;color:var(--green);font-size:13px}
+#projectLinks button{margin-top:3px}
+#tasks>div>button{padding:6px}
+.taskGrip{color:var(--muted);font-size:18px}
+#slotsToggle[aria-expanded=true],#daySlots button.busy{color:var(--green);background:var(--tint)}
+#daySlots{padding:12px 16px;margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:11px}
+#daySlots>div{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:9px}
+#daySlots button{padding:4px 1px;font-size:13px;background:var(--sheet);color:var(--muted)}
+#daySlots button.overlap{box-shadow:inset 0 -2px #c67c36}
+#daySlots button.dropHere{outline:2px solid var(--green)}
+#planner .agendaRow label{margin-left:49px}
+#rail{overflow-y:auto;scrollbar-width:none}
+@media(max-width:970px){#projectPane{width:168px}#planDesk{padding-inline:20px}}
