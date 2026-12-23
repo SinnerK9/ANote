@@ -1,0 +1,31 @@
+library/
+node_modules/
+build/
+webview.zip
+
+# Local libraries, backups and private state
+ANote-Library/
+.history/
+recovery/
+before-catalog-*/
+*.pending-*/
+*.anotezip
+*.zip
+*.bak
+*.json
+!package.json
+!package-lock.json
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.log
+
+# Generated binaries and local design references
+*.exe
+*.dll
+*.pdb
+*.WebView2/
+/ANote-三版设计对比.html
+/藏书室原型/
