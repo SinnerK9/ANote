@@ -1,0 +1,11 @@
+# ANote 开发入口
+
+Windows 单人、本地优先的读写与学习空间。长期知识关联和可恢复性优先于速度，速度优先于装饰。使用中文沟通。
+
+1. 先读[交接](docs/HANDOFF.md)及其主任务，按[恢复](docs/workflows/resume.md)核对 Git、源码和测试。按需查[路线](docs/ROADMAP.md)和[风险](docs/KNOWN_ISSUES.md)相关行。记录冲突证据，本轮用户范围优先，路线不授予开发权限。
+2. 按任务读 [产品](docs/PRODUCT.md)、[决策](docs/DECISIONS.md)、[架构](docs/ARCHITECTURE.md)。先找现有入口并复用，保留用户和其他开发者的修改。界面任务先读 [设计](docs/DESIGN_SYSTEM.md)，沿用主题、可选字体、键盘和减弱动效。勿擅自推翻已确认取舍。
+3. 根目录为 WinForms / WebView2 宿主、原生 JS/CSS 和资源。扩展既有职责模块，核对 index.html 顺序、build.ps1 资源白名单和桥接两端。不要引入无关框架或重写。
+4. 仅在合成库测试。禁止扫描未授权目录、改动外部原件、扩大 AI 共享、将真实库或凭据放入版本库。资料 ID 与路径分离，离线保留记录，操作书架不删除资料。真实不可逆升级前取得确认且验证可恢复备份。先读 [恢复说明](资料迁移与恢复.md)。
+5. PowerShell 在根目录运行 `node test-card-geometry.cjs`、`.\verify.ps1`。后者启动测试版并产生独立库。构建用 `.\build.ps1 -Stage`，会重写暂存 EXE，先检查用途。勿直接运行无参数构建覆盖主程序。其他检查见[检查指南](docs/workflows/checks.md)。不要并行写 build/bundle.zip。
+6. 重要任务完成后更新 ROADMAP，架构、视觉或取舍变更同步对应文档。阶段结束前更新 HANDOFF，列路径、实际测试、未验证项、风险、下一步及来源不明修改。记忆只写必要事实，不复制私人数据。
+7. 按[工作流](docs/workflows/README.md)选择探索、规划、实施、审查、收尾或恢复。重要任务一号一档，一次一个主任务。阶段结束执行[收尾](docs/workflows/checkpoint.md)。禁止破坏性清理、混入未知改动或未经授权提交。
