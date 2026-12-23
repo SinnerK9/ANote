@@ -1,0 +1,51 @@
+#pomoMode{position:relative}
+#pomoMode:not([data-phase=idle]):after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#ffcf80}
+body.timing #rail button.active{box-shadow:none;background:none}
+body.timing #rail #pomoMode{background:#ffffff26;box-shadow:inset 2px 0 #ffcf80}
+#pomo{position:fixed;inset:0 0 0 44px;z-index:19;background:var(--surface);color:var(--ink);display:flex;flex-direction:column}
+#pomo>header{height:var(--top);border-bottom:1px solid var(--line);padding:0 calc(14px + var(--controls)) 0 22px;background:var(--chrome);-webkit-app-region:drag}
+#pomo>header button{-webkit-app-region:no-drag;font-size:13px;color:var(--muted)}
+.timerStage{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(42px,7vw,130px);overflow:auto;background:radial-gradient(ellipse at 26% 52%,color-mix(in srgb,var(--tint) 52%,transparent),transparent 62%)}
+.clockFace{width:min(38vw,69vh,456px);aspect-ratio:1;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;container-type:inline-size;color:var(--green);background:var(--surface);border-radius:50%;box-shadow:0 20px 56px #13251f0d,inset 0 0 0 1px var(--line)}
+.clockFace svg{position:absolute;width:100%;height:100%;inset:0;transform:rotate(-90deg);fill:none;stroke:var(--line);stroke-width:4}
+#pomoArc{stroke:currentColor;stroke-linecap:round}
+.clockFace circle:last-child{stroke:var(--muted);stroke-width:7;stroke-dasharray:.08 .92;opacity:.48}
+#pomoState{font-size:4.2cqw;letter-spacing:.16em}
+#pomoTime,#pomoCard time{font:500 18cqw/1.4 "Segoe UI",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+#pomo:not([data-digits="5"]) #pomoTime{font-size:12cqw;line-height:2.1}
+#pomo:is([data-digits="9"],[data-digits="10"]) #pomoTime{font-size:10cqw}
+#pomoEnd{font-size:3.6cqw;color:var(--muted)}
+#pomoForm{width:clamp(320px,29vw,392px)}
+#pomoForm h2{margin:0 0 24px;font:700 30px/1.4 var(--face)}
+#pomoFields{margin:0;padding:0;border:none}
+#pomoFields:disabled{opacity:.6}
+#pomoFields legend,.pomoOption,#pomoDock{color:var(--muted);font-size:13px}
+.pomoValues,#pomoPresets,.pomoActions,.pomoOption{display:flex;align-items:center;gap:8px}
+.pomoValues{margin:9px 0 14px}
+.pomoValues label{flex:1;min-width:0;display:flex;align-items:baseline;background:var(--sheet);border:1px solid var(--line);border-radius:8px;color:var(--muted);padding:6px 10px 6px 0;font-size:13px}
+.pomoValues input{width:100%;text-align:center;font-size:23px;padding:5px 0;color:var(--ink);font-variant-numeric:tabular-nums}
+.pomoValues input::-webkit-inner-spin-button{appearance:none}
+#pomoPresets button{flex:1;font-size:13px;white-space:nowrap;padding:6px 0;border:1px solid var(--line)}
+#pomo button:hover,#pomoPresets button[aria-pressed=true]{background:var(--tint);color:var(--green)}
+#pomoPresets button[aria-pressed=true]{border-color:var(--green)}
+.pomoOption{margin:22px 0 18px;cursor:pointer}
+.pomoOption input{margin:0;accent-color:var(--green)}
+.pomoActions button{padding:11px 24px;border:1px solid var(--line)}
+#pomoToggle{flex:1;background:var(--green);color:var(--surface);font-weight:600}
+#pomoDock{margin-top:13px;padding:4px 0}
+#sidebar.pomoDocked #tree{margin-bottom:90px}
+#pomoCard{position:fixed;z-index:45;container-type:inline-size;display:flex;align-items:center;aspect-ratio:2.93;border:1px solid var(--line);box-shadow:0 4px 18px #101a231a,0 1px 3px #101a2314;border-radius:11px;background:var(--surface);color:var(--ink);user-select:none;overflow:hidden}
+#pomoCard:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(to right,var(--green) var(--progress),var(--tint) var(--progress));pointer-events:none}
+#pomoGrip,#pomoSize{touch-action:none;color:var(--muted)}
+#pomoGrip{width:17cqw;display:grid;place-items:center;cursor:grab;height:100%;font-size:10cqw}
+#pomoGrip:active{cursor:grabbing}
+#pomoOpen{display:grid;text-align:left;flex:1;padding:0}
+#pomoOpen:hover{background:none;color:var(--green)}
+#pomoOpen small{color:var(--green);font-size:clamp(11px,6cqw,17px);line-height:1.3}
+#pomoCard time{font-size:13cqw;line-height:1.12}
+#pomoCard:not([data-digits="5"]) time{font-size:10cqw}
+#pomoCard:is([data-digits="9"],[data-digits="10"]) time{font-size:8.6cqw}
+#pomoPause{display:grid;place-items:center;width:18cqw;height:18cqw;margin-right:10cqw;border-radius:50%;background:var(--tint);color:var(--green);padding:0}
+#pomoPause svg{width:10cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pomoSize{position:absolute;right:0;bottom:2px;width:20px;height:20px;cursor:nwse-resize;background:repeating-linear-gradient(-45deg,transparent 0 3px,currentColor 3px 4px);clip-path:polygon(100% 22%,100% 100%,22% 100%);opacity:.55}
+@media(max-height:460px),(max-width:760px){.timerStage{flex-direction:column;justify-content:flex-start;padding:24px 0}.clockFace{flex:none;width:260px}}
