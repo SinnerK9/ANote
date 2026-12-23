@@ -1,0 +1,57 @@
+#knowledge,#ideaBox{background:var(--surface);color:var(--ink);padding:0;border:1px solid var(--line);box-shadow:0 20px 72px #08150e38;overflow:hidden;font-size:14px}
+#knowledge{width:min(790px,90vw);height:min(680px,85vh)}
+#knowledge[open]{display:flex;flex-direction:column}
+#knowledge :is(button,input,select),#ideaBox :is(input,textarea),#noteExtras :is(button,input,select){font:inherit}
+#hubTabs,#hubSearch,#hubFilters,#hubFooter,.hubRow,.extraLine,.dailyTasks label{display:flex;align-items:center;gap:8px}
+#hubTabs{padding:12px 22px 0;border-bottom:1px solid var(--line);background:var(--sheet)}
+#hubTabs button{padding:10px 11px 15px;border-radius:4px 4px 0 0;color:var(--muted)}
+#hubTabs button[aria-pressed=true]{color:var(--green);box-shadow:inset 0 -2px var(--green);font-weight:600}
+#hubSearch{padding:17px 22px 8px}
+#knowledge #hubQuery,#ideaBox input,#ideaBox textarea,#noteExtras input:not([type=checkbox]){background:var(--sheet);border:1px solid var(--line);color:var(--ink);padding:10px 12px;flex:1;border-radius:7px}
+#knowledge #hubQuery{font-size:18px;min-width:0;padding:12px 14px}
+#knowledge #hubQuery:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--tint)}
+#hubSearch #hubScope{height:44px}
+#hubFooter{flex-wrap:wrap}
+#hubFooter small{font-size:12px}
+#hubResults .hubResult em{grid-area:1/3;overflow:hidden;text-overflow:ellipsis;line-height:1.6;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;text-align:right;align-self:center}
+#hubResults .hubResult strong{grid-area:1/2}
+#hubResults .hubResult span{grid-area:2/2/3/4}
+#hubResults .hubResult:not(:has(em)) strong{grid-column:2/4}
+#hubResults .hubRow{min-width:0}
+#hubResults .hubResult{min-width:0}
+#hubResults .hubRow+.hubRow{border-top:1px solid var(--line)}
+#hubFilters{flex-wrap:wrap;margin:0 22px 8px;font-size:13px}
+#hubFilters button{padding:4px 9px}
+#hubFilters button[aria-pressed=true],#knowledge button:not(.primary):hover,#noteExtras button:hover{background:var(--tint);color:var(--green)}
+#hubResults{overflow:auto;scrollbar-width:thin;flex:1;padding:0 20px}
+#hubResults p{text-align:center;margin:64px auto}
+.hubRow{border-bottom:1px solid var(--line);padding-block:5px}
+#hubResults .hubResult{text-align:left;flex:1;display:grid;grid-template-columns:68px minmax(0,1fr) minmax(0,27%);gap:5px 10px;padding:10px}
+.hubResult small{color:var(--green);grid-row:1/3;align-self:center;font-size:13px}
+.hubResult strong,.hubResult span,.relatedItem button:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hubResult strong{font:600 17px/1.4 var(--face)}
+.hubResult span{font-size:13px;color:var(--muted)}
+.hubResult mark{color:inherit;background:color-mix(in srgb,#f7b640 42%,transparent);border-radius:2px}
+#hubResults .hubResult.chosen{box-shadow:inset 3px 0 var(--green);background:var(--tint)}
+#hubResults .hubExtra{font-size:13px;color:var(--green)}
+#hubFooter{border-top:1px solid var(--line);padding:10px 22px;font-size:13px;color:var(--muted);background:var(--sheet)}
+#hubCount{margin-right:auto}
+#hubFooter select{max-width:180px;margin:0;padding:5px}
+#ideaBox{width:min(540px,92vw);padding:22px 26px}
+#ideaHeading{font:700 22px var(--face)}
+#ideaBox textarea{margin:12px 0 6px;width:100%;resize:vertical;min-height:140px;max-height:44vh;line-height:1.75}
+#ideaHint{margin-right:auto;font-size:12px}
+#ideaSource:not(:empty){font:14px/1.8 var(--face);border-left:2px solid var(--green);padding:5px 12px;max-height:15vh;overflow:auto;background:var(--sheet)}
+#knowledge .primary,#ideaBox .primary{color:var(--surface);background:var(--green)}
+#noteExtras{margin-top:12px;padding:10px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.extraLine{gap:6px;flex-wrap:wrap;color:var(--green)}
+.extraLine strong{margin-right:auto}
+#noteExtras :is(select,button){color:var(--green);border:none;background:var(--tint);padding:4px 9px;margin:0}
+#noteExtras select option{background:var(--surface);color:var(--ink)}
+#noteExtras .relatedItem{display:inline-flex;max-width:100%;gap:1px;margin:7px 8px 0 0}
+.dailyTasks{max-height:20vh;overflow:auto;scrollbar-width:thin}
+.dailyTasks label{margin:6px 0;overflow-wrap:anywhere;cursor:pointer}
+.dailyTasks input{accent-color:var(--green)}
+.dailyTasks label:has(:checked){color:var(--muted);text-decoration:line-through}
+#noteExtras form input:not([type=checkbox]){margin-top:8px;padding:6px 9px;width:100%;background:var(--surface)}
+@media(max-height:560px){#rail{gap:3px;padding-bottom:4px}#rail #menu{margin-bottom:0}}
