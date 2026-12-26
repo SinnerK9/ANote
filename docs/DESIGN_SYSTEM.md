@@ -13,7 +13,7 @@
 
 [启动动画](../启动动画.md)对应 brand.js、launch.js、launch.css。launchBrand 隔离图形和字标，launchTiming 管时序，GSAP 控制遮罩交接，共享背景，避免普通切页重复启动。motion.js 的 pageMotion 观察已完成的导航，按组取消 Web Animations，避免等待动画才执行业务。library-view.js 的 motionLevel 结合系统减弱动态设置与 full / soft / off。侧栏、书架、卡片反馈仍各有实现。
 
-[Motion 原始任务](MOTION_REQUEST.md)为暂停的需求原文，非现行组件接口。未找到独立 Motion Lab 或已交付全局共享元素引擎。下一步先盘点取消、清理、滚动与焦点恢复、静止开销，验证快速切换与关闭动效路径。禁止虚构关联、先播成功再执行、用持续循环或全量三维对象堆出效果。
+[Motion 原始任务](MOTION_REQUEST.md)记录最初设想。以[AN-0007](tasks/AN-0007.md#phase-0-总体验收)为准，Phase 0 审计待验收，Motion Lab 和共享元素引擎尚未实施。保持对象身份与空间连续性，操作反馈只反映真实结果。阅读与编辑保持安静，动画不得延迟、触发或撤销业务操作。禁止虚构关联、先播成功再执行、用持续循环或全量三维对象堆出效果。
 
 ## 历史证据
 
