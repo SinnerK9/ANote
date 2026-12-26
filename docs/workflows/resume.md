@@ -1,6 +1,6 @@
 # 恢复现场
 
-1. 从根目录 [AGENTS](../../AGENTS.md) → [交接](../HANDOFF.md) → 交接所指主档。无活动项时仅看[路线](../ROADMAP.md)相关行。只读恢复，不自动开工。
+1. 从根目录 [AGENTS](../../AGENTS.md) → [交接](../HANDOFF.md) → 所指主档或 [DEVLOG](../DEVLOG.md) 对应批次。若交接前中断，结合工作区差异核对近期日志或任务进展，找出未完和未测项。无活动项时仅按需看[路线](../ROADMAP.md)相关行。只读恢复，不自动开工。
 2. 在根目录运行下列命令。若首条失败，报告仓库缺失，跳过后续 Git 命令，按[基线检查](checks.md)比对已知文件，另查任务涉及的新文件。不能推断改动归属。
 ```powershell
 git rev-parse --show-toplevel
