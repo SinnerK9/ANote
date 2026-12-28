@@ -160,11 +160,16 @@ const thumbnails=new Map(),visibleBooks=new Set()
 let loadingCover=false
 const coverObserver=new IntersectionObserver(entries=>{
  for(const entry of entries){
-  if(entry.isIntersecting)visibleBooks.add(entry.target)
+  if(entry.isIntersecting&&entry.target.volume)visibleBooks.add(entry.target)
   else visibleBooks.delete(entry.target)
  }
  loadVisibleBooks()
 })
+function releaseCover(open){
+ coverObserver.unobserve(open)
+ visibleBooks.delete(open)
+ open.volume=null
+}
 function attachCover(open,src,origin,fallback){
  const img=element(open,'img')
  img.alt='';img.hidden=true
@@ -235,6 +240,7 @@ async function loadVisibleBooks(){
     if(thumbnails.size>=80)thumbnails.delete(thumbnails.keys().next().value)
     thumbnails.set(key,src)
    }
+   if(open.volume!==b)continue
    coverObserver.unobserve(open)
    if(open.isConnected&&thumbnails.get(key)&&!open.querySelector('img')){
     attachCover(open,thumbnails.get(key),'original')
