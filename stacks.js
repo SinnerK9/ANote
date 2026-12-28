@@ -368,9 +368,53 @@ function progress(b){
  if(!state?.page)return '未读'
  return '第 '+state.page+' / '+(state.total||'–')+(['pdf','pptx'].includes(b.file.ext)?' 页':' 节')
 }
+function readingSource(file){
+ if(!file||motionLevel()!=='full'||document.hidden)return
+ // Only the selected instance may supply a cover, even if two racks share the file.
+ let cover,volume
+ if(detail.open){
+  if(flight||visit?.id!==file.id)return
+  cover=visit.cover
+ }else return
+ const box=bounds(cover)
+ if(!box)return
+ // The visual box includes the tilt. Recover the face size before rotating it.
+ const matrix=new DOMMatrixReadOnly(getComputedStyle(volume||cover).transform)
+ const scale=Math.hypot(matrix.a,matrix.b)
+ const jacket=cover.cloneNode(true)
+ jacket.style.removeProperty('rotate')
+ if(volume)jacket.style.setProperty('--bg',volume.style.getPropertyValue('--bg'))
+ return {jacket,left:box.left+box.width/2,top:box.top+box.height/2,
+  width:cover.offsetWidth*scale,height:cover.offsetHeight*scale,angle:Math.atan2(matrix.b,matrix.a)}
+}
+let bindingSheet
 function read(b){
- clearTimeout(tapTimer);dismissDetail()
- readBook(byId.get(b.file.id))
+ clearTimeout(tapTimer)
+ const file=byId.get(b.file.id)
+ const from=readingSource(file)
+ dismissDetail()
+ readBook(file)
+ // readBook validates and switches routes synchronously, before its first await.
+ if(!from||get('reader').hidden||active!==file||!window.pageMotion?.openBinding)return
+ const {jacket}=from
+ const layer=el('div','readingBinding'),shadow=layer.attachShadow({mode:'open'})
+ layer.inert=true
+ layer.setAttribute('aria-hidden','true')
+ const book=el('div','readingBook'),board=el('div','readingBoard')
+ // Reuse the loaded local rules synchronously. A second link can start the
+ // hinge hundreds of milliseconds after the reader has started to fade in.
+ if(!bindingSheet){
+  const source=$('link').sheet
+  if(!source)return
+  bindingSheet=new CSSStyleSheet()
+  bindingSheet.replaceSync(Array.from(source.cssRules,r=>r.cssText).join('\n'))
+ }
+ shadow.adoptedStyleSheets=[bindingSheet]
+ jacket.querySelector('img[hidden]')?.remove()
+ board.append(jacket,el('div','endpaper'))
+ book.append(el('div','pageBlock'),board)
+ shadow.append(book)
+ pageMotion.openBinding(layer,book,from)
 }
 function caption(v){
  const b=v.list[v.current],cap=$('#caption')
@@ -445,6 +489,7 @@ function openShelf(sh,list=sh.books,b,motion=true,keepTap=false){
  if(motion)animate(t,[{transform:'translateY(9%) scale(.74)'},{transform:'none'}],480)
 }
 function leave(){
+ window.pageMotion?.closeBinding()
  dismissDetail()
  clearTimeout(tapTimer);hideHint()
  get('shelf').classList.remove('expanded')

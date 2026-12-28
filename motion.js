@@ -217,12 +217,47 @@ window.pageMotion=(()=>{
      if(job)job.fx.id='shelfCurtain'
     }
    }else if(next==='reader'&&!(previous==='reader'&&split&&noteChanged&&!bookChanged)){
+    if(document.querySelector('.readingBinding'))return
     enter($('bookTitle'),28,0,0,350)
     if(!bookChanged&&loaded&&!loaded.entering)revealPaper()
    }
  }
+ // The book opens over the live reader. Never hold a document or wait for it.
+ function openBinding(layer,book,from){
+  const paper=$('paper'),to=paper.getBoundingClientRect()
+  if(document.hidden||route()!=='reader'||tokens().level!=='full'||!to.width||!to.height)return
+  const {space,feedback,easing}=tokens(),duration=space+feedback
+  const x=to.left+to.width/2,y=to.top+to.height/2
+  const scale=Math.min(to.width*.49/from.width,to.height/from.height)
+  const start='translate('+from.left+'px,'+(from.top-from.height/2)+'px) rotate('+from.angle+'rad) translateX(-50%)'
+  const spread='translate('+x+'px,'+(y-from.height/2)+'px)'
+  const end=spread+' scale('+scale+')'
+  Object.assign(layer.style,{position:'fixed',inset:0,zIndex:14,pointerEvents:'none',overflow:'hidden'})
+  layer.style.setProperty('--open-time',duration+'ms')
+  Object.assign(book.style,{width:from.width+'px',height:from.height+'px'})
+  document.body.append(layer)
+  const job=animate('binding',book,'open',[
+   {transform:start,opacity:1,easing},
+   {offset:.49,transform:spread+' scale('+scale*.86+')',opacity:1,easing:'ease-in-out'},
+   {offset:.78,transform:end,opacity:1},{transform:end,opacity:0}
+  ],{duration,fill:'both'},layer)
+  if(!job)return
+  // Keep the first lines inside the turning cover until both pages have spread.
+  const margin=Math.max(0,(to.height-from.height*scale)/2)
+  transition('binding',paper,'spread',
+   {opacity:0,clipPath:'inset('+margin+'px 8% '+margin+'px 50%)'},
+   {opacity:1,clipPath:'inset(0 0 0 0)'},{delay:duration*.52,duration:duration*.48,easing:'ease-out'})
+  for(const bar of $('reader').children){
+   if(bar!==paper&&!bar.hidden)transition('binding',bar,'ink',{opacity:0},{opacity:1},{delay:space*.7,duration:duration-space*.7})
+  }
+ }
+ const closeBinding=()=>clear('binding')
+ window.addEventListener('resize',closeBinding)
+ document.addEventListener('pointerdown',closeBinding,true)
+ document.addEventListener('keydown',closeBinding,true)
  function revealPaper(){
   if(route()!=='reader')return
+  if([...running].some(job=>job.scene==='binding'))return
   const paper=$('paper')
   if(motionLevel()==='full'){
    play('paper',paper,{opacity:.05,clipPath:'inset(0 0 42% 0)'},{opacity:1,clipPath:'inset(0 0 0% 0)'},430)
@@ -360,5 +395,5 @@ window.pageMotion=(()=>{
  publishTokens()
  reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper,tokens,refreshLevel,transition,springStep,sharedCover,layoutRects,flip}
+ return {sync,reset,revealPaper,openBinding,closeBinding,tokens,refreshLevel,transition,springStep,sharedCover,layoutRects,flip}
 })()
