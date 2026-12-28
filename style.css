@@ -1,4 +1,8 @@
 *{box-sizing:border-box}
+:root{
+ --motion-feedback:var(--motion-feedback-ms,0ms) var(--motion-ease,linear);
+ --motion-space:var(--motion-space-ms,0ms) var(--motion-ease,linear);
+}
 body{margin:0;display:flex;height:100vh;color:#182a24;background:#fff;font:15px/1.6 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;--green:#296450;--line:#cfd8d2;--muted:#4d6259}
 button,input,select{font:inherit;color:inherit;background:none;border:0;padding:7px 10px;border-radius:7px;min-width:0}
 button,select{cursor:pointer}

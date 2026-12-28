@@ -70,7 +70,7 @@ function previewLook(value){
  draftLook={...value}
  $('motion').value=value.motion
  document.documentElement.dataset.deskMotion=value.motion
- window.pageMotion?.reset()
+ window.pageMotion?.refreshLevel()
  const root=document.documentElement
  for(const id of ['roomScheme','splitScheme'])$(id).value=value[id]
  applyReadingTheme()

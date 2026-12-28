@@ -2,6 +2,28 @@
 window.pageMotion=(()=>{
  const running=new Map()
  const ease='cubic-bezier(.24,.62,.22,1)'
+ // Durations in ms, lift and Z depth in CSS px. Soft is opacity only.
+ const levels={
+  full:Object.freeze({level:'full',feedback:120,space:480,easing:ease,lift:4,depth:16}),
+  soft:Object.freeze({level:'soft',feedback:90,space:160,easing:'ease-out',lift:0,depth:0}),
+  off:Object.freeze({level:'off',feedback:0,space:0,easing:'linear',lift:0,depth:0})
+ }
+ function tokens(){
+  const level=motionLevel()
+  return Object.hasOwn(levels,level)?levels[level]:levels.off
+ }
+ let published
+ function publishTokens(){
+  const next=tokens()
+  if(next===published)return
+  const style=document.documentElement.style
+  style.setProperty('--motion-feedback-ms',next.feedback+'ms')
+  style.setProperty('--motion-space-ms',next.space+'ms')
+  style.setProperty('--motion-ease',next.easing)
+  style.setProperty('--motion-lift',next.lift+'px')
+  style.setProperty('--motion-depth',next.depth+'px')
+  published=next
+ }
  function clear(group){
   for(const [effect,key] of running)if(!group||group===key){
    if(effect.id==='shelfCurtain')effect.effect.target.remove()
@@ -219,7 +241,9 @@ window.pageMotion=(()=>{
  },true)
  const reset=()=>{clear();clearDock();pressed=null;pressEffect?.cancel();stopWave()}
  $('motion').addEventListener('change',()=>enter($('typeSample'),32,0,0,430,'sample'))
- reduceMotion.addEventListener('change',reset)
+ function refreshLevel(){publishTokens();reset()}
+ publishTokens()
+ reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper}
+ return {sync,reset,revealPaper,tokens,refreshLevel}
 })()

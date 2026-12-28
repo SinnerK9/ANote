@@ -2,6 +2,47 @@
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
  const finish=data=>chrome.webview.postMessage({id:0,action:'done',data})
  const assert=(x,msg)=>{if(!x)throw Error(msg)}
+ function checkMotionTokens(){
+  const original=draftLook,stored=localStorage.getItem('anote.look')
+  const probe=document.createElement('div')
+  probe.style.cssText='position:fixed;visibility:hidden;transition:opacity var(--motion-feedback),color var(--motion-space);padding:var(--motion-lift) var(--motion-depth)'
+  document.body.append(probe)
+  function check(level){
+   const t=pageMotion.tokens(),css=getComputedStyle(probe)
+   const expected={
+    full:[120,480,4,16,'cubic-bezier(.24,.62,.22,1)'],
+    soft:[90,160,0,0,'ease-out'],
+    off:[0,0,0,0,'linear']
+   }[level]
+   assert(t.level===level&&JSON.stringify([t.feedback,t.space,t.lift,t.depth,t.easing])===JSON.stringify(expected),'motion tokens '+level)
+   assert(css.transitionDuration===t.feedback/1000+'s, '+t.space/1000+'s','motion durations '+level)
+   assert(css.paddingTop===t.lift+'px'&&css.paddingRight===t.depth+'px','motion distances '+level)
+   const timing=level==='full'?'cubic-bezier(0.24, 0.62, 0.22, 1)':t.easing
+   assert(css.transitionTimingFunction===timing+', '+timing,'motion easing '+level)
+  }
+  function system(matches){
+   Object.defineProperty(reduceMotion,'matches',{configurable:true,value:matches})
+   reduceMotion.dispatchEvent(new Event('change'))
+  }
+  try{
+   check(motionLevel())
+   system(false)
+   for(const motion of ['full','soft','off']){
+    previewLook({...original,motion})
+    check(motion)
+    system(true)
+    check('off')
+    assert(draftLook.motion===motion&&$('motion').value===motion,'motion preference')
+    system(false)
+    check(motion)
+   }
+  }finally{
+   delete reduceMotion.matches
+   previewLook(original)
+   probe.remove()
+  }
+  assert(localStorage.getItem('anote.look')===stored,'motion storage')
+ }
  try{
   for(let j=0;j<100&&!document.querySelector('#place')&&document.querySelector('#empty').hidden;j++)await wait(80)
   if(motionLevel()==='full'){
@@ -31,6 +72,7 @@
    return finish('PASS '+fixture)
   }
   assert(window.Vditor,'no Vditor')
+  checkMotionTokens()
   assert(!$('today').hidden&&$('totals').children.length===4,'home startup')
   $('notesMode').click()
   if(!current&&!$('empty').hidden){
