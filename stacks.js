@@ -240,7 +240,7 @@ class Rack{
   if(!this.big){openShelf(this.sh,this.list,this.list[i]);return}
   if(i!==this.current){clearTimeout(tapTimer);this.seek(i);return}
   clearTimeout(tapTimer)
-  if(event.detail>=2)read(this.list[i])
+  if(event.detail>=2)read(this.list[i],this)
   else if(!event.detail)info()
   else{
    const key=this.sh.key,id=this.list[i].file.id
@@ -368,14 +368,18 @@ function progress(b){
  if(!state?.page)return '未读'
  return '第 '+state.page+' / '+(state.total||'–')+(['pdf','pptx'].includes(b.file.ext)?' 页':' 节')
 }
-function readingSource(file){
+function readingSource(file,rack){
  if(!file||motionLevel()!=='full'||document.hidden)return
  // Only the selected instance may supply a cover, even if two racks share the file.
  let cover,volume
  if(detail.open){
   if(flight||visit?.id!==file.id)return
   cover=visit.cover
- }else return
+ }else{
+  if(!rack||rack!==focusView||rack.list[rack.current]?.file.id!==file.id)return
+  volume=rack.nodes.get(rack.current)
+  cover=volume?.querySelector('.cv')
+ }
  const box=bounds(cover)
  if(!box)return
  // The visual box includes the tilt. Recover the face size before rotating it.
@@ -388,10 +392,10 @@ function readingSource(file){
   width:cover.offsetWidth*scale,height:cover.offsetHeight*scale,angle:Math.atan2(matrix.b,matrix.a)}
 }
 let bindingSheet
-function read(b){
+function read(b,rack){
  clearTimeout(tapTimer)
  const file=byId.get(b.file.id)
- const from=readingSource(file)
+ const from=readingSource(file,rack)
  dismissDetail()
  readBook(file)
  // readBook validates and switches routes synchronously, before its first await.
@@ -426,7 +430,7 @@ function caption(v){
  const byline=el('p','byline cut',b.author),status=el('span','readingState',progress(b))
  byline.title=b.author
  const actions=el('div','readActions')
- actions.append(status,btn(db.books[b.file.id]?.page?'继续阅读':'开始阅读',()=>read(b),'primary'),btn('书籍详情',info))
+ actions.append(status,btn(db.books[b.file.id]?.page?'继续阅读':'开始阅读',()=>read(b,v),'primary'),btn('书籍详情',info))
  wrap.append(title,byline,sub,actions)
  cap.replaceChildren(wrap);animate(wrap,[{transform:'translateY(40%)'},{transform:'none'}],280)
 }
