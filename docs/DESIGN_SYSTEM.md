@@ -13,7 +13,11 @@
 
 [启动动画](../启动动画.md)对应 brand.js、launch.js、launch.css。launchBrand 隔离图形和字标，launchTiming 管时序，GSAP 控制遮罩交接，共享背景，避免普通切页重复启动。motion.js 的 pageMotion 观察已完成的导航，按组取消 Web Animations，避免等待动画才执行业务。library-view.js 的 motionLevel 结合系统减弱动态设置与 full / soft / off。侧栏、书架、卡片反馈仍各有实现。
 
-[Motion 原始任务](MOTION_REQUEST.md)记录最初设想。以[AN-0007](tasks/AN-0007.md#phase-0-总体验收)为准，Phase 0 审计待验收，Motion Lab 和共享元素引擎尚未实施。保持对象身份与空间连续性，操作反馈只反映真实结果。阅读与编辑保持安静，动画不得延迟、触发或撤销业务操作。禁止虚构关联、先播成功再执行、用持续循环或全量三维对象堆出效果。
+motion.js 的 pageMotion.tokens() 返回当前有效等级和只读参数，每次启动效果时重新取值。CSS 可写 `transition:opacity var(--motion-feedback)`，空间时序用 `--motion-space`，抬升幅度和 Z 轴距离用 `--motion-lift`、`--motion-depth`。Soft 仅淡入，Off 或系统减弱直接呈现终态。Full 的反馈与空间时长为 120 / 480 ms，抬升与纵深为 4 / 16 px。Soft 为 90 / 160 ms，位移为零。
+
+藏书室单书试点在 Full 档沿用 600 ms、178° 翻盖。双击居中封面、点击封面下方阅读按钮、从已展开的详情进入阅读，均从当前可见封面衔接。来源不可用时直接进入阅读。Soft 和 Off 不翻盖。0.80 是 Motion Lab 的偏好阻尼，未设为应用默认值。
+
+[Motion 原始任务](MOTION_REQUEST.md)记录最初设想。[Phase 1](tasks/AN-0007.md#phase-1-总体验收) 已验收 Motion Lab、共享元素过渡和藏书室单书试点。其他页面未统一迁移。保持对象身份与空间连续性，操作反馈只反映真实结果。阅读与编辑保持安静，动画不得延迟、触发或撤销业务操作。禁止虚构关联、先播成功再执行、用持续循环或全量三维对象堆出效果。
 
 ## 历史证据
 

@@ -28,3 +28,11 @@ research.js 与宿主写用户授权的 research.json，anote-mcp.cjs 作为独�
 ## 工作台与主题调用链
 
 index.html 先加载 roam.js、connections.js 再加载 studio.js，随后加载 research.js、motion.js，启动另载 GSAP、brand.js、launch.js。build.ps1 显式列资源。studio.js 的 map 和 roam 共用 connections.js，漫游转入 renderRoam，图谱按局部、全局、项目筛选，每组最多 14 个外围节点。roamWeb 由 Desktop.cs 确认外链。library-view.js 从 anote.look 合并 defaultsLook，motionLevel 优先遵循系统减弱动态设置。今日布局另存 anote.dashboard。详见[视觉基线](DESIGN_SYSTEM.md)。
+
+## 藏书室单书动效与阅读
+
+motion.js 的 pageMotion 通过 tokens 和 refreshLevel 同步有效档位，transition 管理过渡，sharedCover、layoutRects 和 flip 处理封面与布局。stacks.js 核对当前书架和资料，由 openBinding、revealPaper 和 closeBinding 衔接翻盖与纸面。springStep 供独立实验使用。tests/motion-lab 不进入 index.html 或构建资源清单。取舍见 [ADR-003](decisions/ADR-003.md)。
+
+从今日返回书架时，app.js 经 shelf.js 的 showBooks 将复用请求传到 stacks.js。show 仍重新筛选、排序，仅当总览有效、架配置及逐书文件引用和展示字段一致时复用。显式刷新仍重建。同架重建按架键与资料 ID 保留待处理单击并恢复焦点。library-view.js 的 applyReadingTheme 在主题和强调色未变时跳过重复写入主题属性，避免重复触发桌面时钟同步。
+
+shelf.js 的 readBook 用 generation 识别过期加载。主动阅读 PDF 时并行准备独立 PDFWorker 和本地文件，关闭、过期或失败时释放资源。缩略图沿用 PDF.js 默认线程。阅读请求不依赖翻盖完成。
