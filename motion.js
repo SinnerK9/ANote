@@ -68,6 +68,22 @@ window.pageMotion=(()=>{
   const job=animate(scene,node,group,[from,to],{...timing,fill:'backwards'})
   return ()=>{if(job)dispose(job)}
  }
+ // Unit progress, velocity per second. Only the lab drives this optional integrator.
+ function springStep({position,velocity},target,elapsedMs,durationMs,damping){
+  const dt=Math.max(0,Math.min(32,elapsedMs))/1000
+  const omega=8000/Math.max(80,durationMs)
+  const ratio=Math.max(.55,Math.min(1,damping))
+  const decay=ratio*omega,frequency=omega*Math.sqrt(1-ratio*ratio)
+  const envelope=Math.exp(-decay*dt)
+  const cos=envelope*Math.cos(frequency*dt)
+  // At critical damping sin(frequency*t)/frequency tends to t.
+  const sin=envelope*(frequency?Math.sin(frequency*dt)/frequency:dt)
+  const offset=position-target
+  const x=offset*cos+(velocity+decay*offset)*sin
+  const v=velocity*cos-(omega*omega*offset+decay*velocity)*sin
+  if(Math.abs(x)<.001&&Math.abs(v)<omega*.001)return {position:target,velocity:0,done:true}
+  return {position:target+x,velocity:v,done:false}
+ }
  function play(scene,node,from,to,duration,delay=0,easing=ease){
   animate(scene,node,'entrance',[from,to],{duration,delay,easing,fill:'backwards'})
  }
@@ -280,5 +296,5 @@ window.pageMotion=(()=>{
  publishTokens()
  reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper,tokens,refreshLevel,transition}
+ return {sync,reset,revealPaper,tokens,refreshLevel,transition,springStep}
 })()
