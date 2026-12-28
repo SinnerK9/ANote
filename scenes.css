@@ -13,6 +13,8 @@
 #sceneSurface:after{content:"";position:absolute;inset:0;background:var(--wash)}
 #today[data-scene] #dayScroll{position:relative;padding-left:68px}
 body.home:has(#today[data-scene] #planner[hidden]) #rail{position:fixed;z-index:19;left:1.2vw;top:51%;transform:translateY(-50%);width:48px;height:auto;max-height:85vh;border-radius:25px;padding:10px 0;gap:3px;box-shadow:0 15px 40px #10170f32;background:color-mix(in srgb,var(--railGround) 85%,transparent);backdrop-filter:blur(20px)}
+/* Keep the underlying shelf at its browse width while the rail floats. */
+body.browse.home:has(#today[data-scene] #planner[hidden]) #shelf{margin-inline-start:var(--rail-width)}
 body.home:has(#today[data-scene] #planner[hidden]) #rail :is(#menu,#formatBar){display:none}
 #today[data-scene] :is(#dayGrid>section,.recentSlip,#sceneClock,.dayHead:not(.withBanner)){
  background:var(--pane);backdrop-filter:blur(var(--frost)) saturate(125%);border:1px solid var(--edge);border-radius:var(--card-radius);

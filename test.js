@@ -550,6 +550,19 @@
   const stacksUI=$('stacks').shadowRoot,ui=s=>stacksUI.querySelector(s)
   await wait(340)
   assert(ui('.volume'),'physical rack')
+  {
+   const width=()=>$('shelf').offsetWidth
+   const original=width(),railWidth=$('rail').offsetWidth
+   $('homeMode').click()
+   assert(original>0&&$('shelf').inert&&width()===original,'home keeps shelf width')
+   document.body.style.setProperty('--rail-width',(railWidth+8)+'px')
+   assert(width()===original-8,'home tracks rail width')
+   document.body.style.removeProperty('--rail-width')
+   $('plannerMode').click()
+   assert(!$('planner').hidden&&width()===original,'planner keeps shelf width')
+   $('shelfMode').click()
+   assert(!$('shelf').inert&&width()===original,'shelf width restored')
+  }
   assert($('scope').textContent==='资料分类'&&/^\d+ 本$/.test(ui('.row small').textContent),'distinct shelf and category labels')
   $('addRoot').click()
   ui('.tree input[type=text]').value='示例书架'
