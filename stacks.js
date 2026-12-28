@@ -20,6 +20,8 @@ ctx.putImageData(grain,0,0);host.style.setProperty('--grain','url('+tile.toDataU
 const tones=['#e1c393','#26372a','#782c23','#d39638','#243449','#e4cba5','#19332a','#2a3e53','#673b2d','#e2bc8f','#193827','#802620','#cf9140','#302e2b']
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max)),stage=$('#stage'),room=$('#room'),q=get('findBook'),detail=$('#detail'),form=$('#form')
 let focusView,scrollY0=0,tapTimer,shelves=[]
+let roomAnchor,visit,flight
+const roomTracks=new WeakMap()
 const positions=new Map()
 const libraryDefaults={width:88,binding:'auto',tint:true,fade:false,shadow:'soft'}
 const options={...libraryDefaults}
@@ -204,13 +206,22 @@ class Rack{
   clearTimeout(this.snap);this.snap=setTimeout(()=>this.seek(Math.round(this.goal)),135)
  }
  measure(){
+  const focused=this.big&&this.current>=0&&root.activeElement===this.nodes.get(this.current)
+  if(this.big)stopFlight()
   this.W=this.track.clientWidth;if(!this.W)return;this.H=this.track.clientHeight/(this.big?1.25:1.13);this.D=this.H*.66
   const broad=this.list.some(b=>/[A-Za-z]{4}/.test(b.spine||b.name)),minWidth=broad?35:20
   this.w=this.big?Math.max(this.H*.145,minWidth): (this.W-this.D-14)/Math.max(1,Math.ceil((this.W-this.D-14)/Math.max(this.H*.147,minWidth)))
   this.n=Math.max(0,Math.floor((this.W-this.D-14)/this.w+.01))
-  this.nodes.forEach(a=>{coverObserver.unobserve(a.querySelector('.cv'));a.remove()});this.nodes.clear();this.current=-1;this.draw()
+  this.nodes.forEach(a=>{releaseCover(a.querySelector('.cv'));a.remove()});this.nodes.clear();this.current=-1;this.draw()
+  if(visit?.rack===this&&detail.open&&sameSelection(visit)){
+   const hidden=visit.source.classList.contains('inDetail')
+   visit.source=this.nodes.get(this.current)
+   visit.source.classList.toggle('inDetail',hidden)
+  }
+  if(focused)this.nodes.get(this.current)?.focus({preventScroll:true})
  }
  seek(x){
+  if(this.big)stopFlight()
   this.goal=clamp(x,0,this.list.length-1)
   if(this.frame)return
   let last=performance.now()
@@ -231,7 +242,12 @@ class Rack{
   clearTimeout(tapTimer)
   if(event.detail>=2)read(this.list[i])
   else if(!event.detail)info()
-  else tapTimer=setTimeout(()=>{if(this===focusView&&this.current===i)info()},290)
+  else{
+   const key=this.sh.key,id=this.list[i].file.id
+   tapTimer=setTimeout(()=>{
+    if(focusView?.sh.key===key&&focusView.list[focusView.current]?.file.id===id)info()
+   },290)
+  }
  }
  draw(){
   const {pos:p,w,H,D,W,list,big}=this,at=Math.round(p)
@@ -239,7 +255,7 @@ class Rack{
   const start=big?Math.max(0,at-Math.ceil(W/w/2)-2):Math.floor(offset)
   let end=Math.min(list.length-1,big?2*at-start+Math.ceil(W/w/2):Math.ceil(offset)+this.n)
   if(big)end=Math.min(list.length-1,at+Math.ceil(W/w/2)+2)
-  for(let [i,a] of this.nodes)if(i<start||i>end){coverObserver.unobserve(a.querySelector('.cv'));a.remove();this.nodes.delete(i)}
+  for(let [i,a] of this.nodes)if(i<start||i>end){releaseCover(a.querySelector('.cv'));a.remove();this.nodes.delete(i)}
   for(let i=start;i<=end;i++){
    let a=this.nodes.get(i),b=list[i]
    const left=w*.095*Math.sin(i*2.04),right=w*.095*Math.sin((i+1)*2.04),thick=w+right-left
@@ -336,7 +352,14 @@ function show(all){
   sh.index=i>=0?i:Math.min(10,Math.floor(sh.books.length/3))
  }
  const previous=focusView&&shelves.find(s=>s.key===focusView.sh.key&&s.books.length)
- if(previous&&!q.matches(':focus')){openShelf(previous,previous.books,null,false);return}
+ if(previous&&!q.matches(':focus')){
+  const current=focusView.list[focusView.current]
+  const same=current&&previous.books[previous.index]?.file.id===current.file.id
+  const focused=root.activeElement===focusView.nodes.get(focusView.current)
+  openShelf(previous,previous.books,null,false,same)
+  if(focused)(same?focusView.nodes.get(focusView.current):$('#back'))?.focus({preventScroll:true})
+  return
+ }
  leave()
  render()
 }
@@ -346,7 +369,7 @@ function progress(b){
  return '第 '+state.page+' / '+(state.total||'–')+(['pdf','pptx'].includes(b.file.ext)?' 页':' 节')
 }
 function read(b){
- clearTimeout(tapTimer);detail.close()
+ clearTimeout(tapTimer);dismissDetail()
  readBook(byId.get(b.file.id))
 }
 function caption(v){
@@ -365,7 +388,7 @@ function caption(v){
 }
 const visible=new Map()
 function clearTrack(t){
- for(const c of t.querySelectorAll('.cv')){coverObserver.unobserve(c);visibleBooks.delete(c)}
+ for(const c of t.querySelectorAll('.cv'))releaseCover(c)
  t.replaceChildren()
 }
 const rows=new IntersectionObserver(entries=>{
@@ -391,7 +414,7 @@ function render(){
   if(sh.pinned)label.prepend(ico('star'))
   line.oncontextmenu=e=>{e.preventDefault();manage(sh)}
   row.append(line);box.append(row)
-  if(sh.books.length){row.append(tr,el('div','ledge'));tr.sh=sh;rows.observe(tr)}
+  if(sh.books.length){row.append(tr,el('div','ledge'));tr.sh=sh;roomTracks.set(sh,tr);rows.observe(tr)}
   else row.append(el('small','','目录为空或暂时无法访问'))
  }
  if(!shelves.length){
@@ -404,19 +427,25 @@ function render(){
 function reset(){
  category='';q.value='';get('rootFilter').value='';shelfButtons[0].click();renderTree();room.scrollTop=0
 }
-function openShelf(sh,list=sh.books,b,motion=true){
+function openShelf(sh,list=sh.books,b,motion=true,keepTap=false){
+ dismissDetail()
  if(!focusView){
   scrollY0=room.scrollTop
+  const track=roomTracks.get(sh),r=track?.getBoundingClientRect(),box=room.getBoundingClientRect()
+  roomAnchor=r?.height&&box.height&&r.bottom>box.top&&r.top<box.bottom?
+   {key:sh.key,ratio:(r.top+r.height/2-box.top)/box.height}:null
   folded=!pinned()&&!document.body.classList.contains('collapsed')
   if(folded)sidebarVisible(false)
  }
- clearTimeout(tapTimer);hideHint()
+ if(!keepTap)clearTimeout(tapTimer)
+ hideHint()
  get('shelf').classList.add('expanded')
  room.hidden=true;stage.hidden=false;$('#name').textContent=sh.title;$('#name').title=sh.title
  const t=$('#stage .track');clearTrack(t);focusView=new Rack(t,sh,list,true,b)
  if(motion)animate(t,[{transform:'translateY(9%) scale(.74)'},{transform:'none'}],480)
 }
 function leave(){
+ dismissDetail()
  clearTimeout(tapTimer);hideHint()
  get('shelf').classList.remove('expanded')
  if(folded){sidebarVisible(true);folded=false}
@@ -425,7 +454,18 @@ function leave(){
   focusView=null;stage.hidden=true;room.hidden=false;clearTrack($('#stage .track'));room.scrollTop=scrollY0
  }
 }
-function back(){leave();showBooks();room.scrollTop=scrollY0}
+function back(){
+ const anchor=roomAnchor,id=focusView?.list[focusView.current]?.file.id
+ leave();showBooks()
+ if(!anchor||room.hidden)return
+ const sh=shelves.find(s=>s.key===anchor.key)
+ if(!sh||sh.books[sh.index]?.file.id!==id)return
+ const r=roomTracks.get(sh)?.getBoundingClientRect(),box=room.getBoundingClientRect()
+ if(!r?.height||!box.height)return
+ // Preserve the shelf's relative position even when the shelf height changed.
+ const center=clamp(anchor.ratio*box.height,r.height/2,box.height-r.height/2)
+ room.scrollTop+=r.top+r.height/2-box.top-center
+}
 function step(d){clearTimeout(tapTimer);focusView.seek(Math.round(focusView.goal)+d)}
 $('#back').onclick=back;$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
 stage.onwheel=e=>{if(!e.defaultPrevented&&focusView)focusView.wheel(e)}
@@ -438,23 +478,113 @@ new ResizeObserver(()=>{
 new ResizeObserver(()=>{
  if(focusView&&focusView.track.clientWidth&&focusView.W!==focusView.track.clientWidth)focusView.measure()
 }).observe($('#stage .track'))
+function sameSelection(item){
+ const v=item.rack
+ return v===focusView&&v.sh.key===item.key&&v.current===item.index&&v.list[v.current]?.file.id===item.id
+}
+function origin(item){
+ return sameSelection(item)&&item.source===item.rack.nodes.get(item.index)&&item.source.isConnected?item.source:null
+}
+function bounds(node){
+ if(!node?.isConnected)return
+ const r=node.getBoundingClientRect()
+ if(r.width>1&&r.height>1&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight)return r
+}
+function stopFlight(){flight?.cancel()}
+function dismissDetail(){
+ stopFlight()
+ if(visit){
+  visit.source.classList.remove('inDetail')
+  visit.cover.classList.remove('inTransit')
+  releaseCover(visit.cover)
+  visit=null
+ }
+ if(detail.open)detail.close()
+}
+function bindingPose(source){
+ if(!source||flight?.item.source!==source)return
+ return ['cv','flyleaf'].map(part=>getComputedStyle(flight.shell.querySelector('.'+part)).transform)
+}
+function travel(item,opening,from,to,pose){
+ const source=origin(item)
+ if(!source||!from||!to||motionLevel()!=='full'||document.hidden||!window.pageMotion?.sharedCover)return
+ const shell=el('div','bookFlight'),book=el('div','binding')
+ const jacket=(opening?source.querySelector('.cv'):item.cover).cloneNode(true)
+ jacket.style.removeProperty('rotate')
+ jacket.querySelector('img[hidden]')?.remove()
+ const leaf=el('div','flyleaf')
+ book.append(el('div','leaves'),leaf,jacket)
+ if(pose){
+  jacket.style.setProperty('--start-angle',pose[0])
+  leaf.style.setProperty('--start-angle',pose[1])
+ }else if(opening)shell.classList.add('unfold')
+ shell.append(book)
+ shell.inert=true
+ shell.setAttribute('aria-hidden','true')
+ shell.style.setProperty('--bg',source.style.getPropertyValue('--bg'))
+ // A manual popover keeps the return above the clipped, transformed track.
+ if(opening)detail.append(shell)
+ else{
+  if(!shell.showPopover)return
+  shell.popover='manual'
+  root.append(shell)
+  shell.showPopover()
+ }
+ source.classList.add('inDetail')
+ item.cover.classList.add('inTransit')
+ const duration=pageMotion.tokens().space
+ if(opening)detail.style.setProperty('--flight-time',duration+'ms')
+ shell.style.setProperty('--flight-time',duration+'ms')
+ const current={item,shell}
+ flight=current
+ current.cancel=pageMotion.sharedCover(shell,from,to,duration,()=>{
+  if(flight!==current)return
+  flight=null
+  item.cover.classList.remove('inTransit')
+  if(!opening||!detail.open)source.classList.remove('inDetail')
+ })
+}
+function closeInfo(){
+ if(!visit)return dismissDetail()
+ const item=visit,source=origin(item)
+ const from=bounds(flight?.shell||item.cover)
+ const pose=bindingPose(source)
+ dismissDetail()
+ if(!source){
+  if(focusView&&!stage.hidden)$('#back').focus({preventScroll:true})
+  return
+ }
+ source.focus({preventScroll:true})
+ travel(item,false,from,bounds(source.querySelector('.cv')),pose)
+}
+detail.oncancel=e=>{e.preventDefault();closeInfo()}
+detail.onclose=()=>{if(!detail.open&&visit)dismissDetail()}
+detail.addEventListener('scroll',stopFlight)
+stage.addEventListener('scroll',stopFlight)
+window.addEventListener('resize',stopFlight)
 function info(){
  clearTimeout(tapTimer)
- const v=focusView,b=v.list[v.current],a=el('article'),c=front(b),side=el('div'),line=el('div','line'),r=v.nodes.get(v.current).querySelector('.cv').getBoundingClientRect()
+ const v=focusView,source=v?.nodes.get(v.current)
+ if(!source||detail.open)return
+ const b=v.list[v.current],a=el('article'),c=front(b),side=el('div'),line=el('div','line')
+ const from=bounds(flight?.item.source===source?flight.shell:source.querySelector('.cv'))
+ const pose=bindingPose(source)
+ dismissDetail()
+ visit={rack:v,key:v.sh.key,id:b.file.id,index:v.current,source,cover:c}
  const notes=db.notes.filter(n=>n.links?.some(l=>l.id===b.file.id))
  side.append(el('small','',v.sh.title+'　/　'+b.fmt),el('h2','',b.name.replaceAll('-','‑')),el('p','sub',b.subtitle),el('p','',b.author),el('p','',progress(b)+'　·　'+(db.books[b.file.id]?.marks?.length||0)+' 个书签　·　'+notes.length+' 篇关联笔记'),el('p','',b.source||b.file.root),el('p','',b.file.relative))
- for(const n of notes.slice(0,4))side.append(btn('↗ '+(n.title||'无标题'),()=>{detail.close();mode('notes');openNote(n)},'cut'))
- line.append(btn(db.books[b.file.id]?.page?'继续阅读':'开始阅读',()=>read(b),'primary'),btn('编辑信息',()=>revise(b)),btn('调整分类',()=>{detail.close();pick(b.file)}))
- side.append(line);a.append(c,side);detail.replaceChildren(btn('关闭 ×',()=>detail.close()),a);detail.showModal();observeCover(c,b.file)
- const target=detail.getBoundingClientRect()
- animate(detail,[{transform:'translate('+(r.left+r.width/2-target.left-target.width/2)+'px,'+(r.top+r.height/2-target.top-target.height/2)+'px) scale(.42,.7) rotate(-4deg)',clipPath:'inset(0 16%)'},{transform:'none',clipPath:'inset(0)'}],440)
- animate(side,[{transform:'translateY(38px)'},{transform:'none'}],510)
+ for(const n of notes.slice(0,4))side.append(btn('↗ '+(n.title||'无标题'),()=>{dismissDetail();mode('notes');openNote(n)},'cut'))
+ line.append(btn(db.books[b.file.id]?.page?'继续阅读':'开始阅读',()=>read(b),'primary'),btn('编辑信息',()=>revise(b)),btn('调整分类',()=>{dismissDetail();pick(b.file)}))
+ side.append(line);a.append(c,side);detail.replaceChildren(btn('关闭 ×',closeInfo),a);detail.showModal();observeCover(c,b.file)
+ detail.scrollTop=0
+ travel(visit,true,from,bounds(c),pose)
+ if(motionLevel()==='soft')pageMotion.transition('detail',a,'fade',{opacity:.65},{opacity:1},{duration:130})
 }
 function dialog(title){
  const line=el('div','line');line.append(el('h2','',title),el('span','fill'),btn('关闭 ×',()=>form.close()));form.replaceChildren(line);form.showModal()
 }
 function revise(b){
- detail.close();dialog('编辑书籍信息')
+ dismissDetail();dialog('编辑书籍信息')
  const controls={}
  for(const [key,title] of [['name','显示名称'],['subtitle','副标题'],['author','作者'],['spine','书脊短标题'],['source','来源']]){
   const label=el('label','',title),input=controls[key]=el(key==='subtitle'||key==='name'?'textarea':'input')
