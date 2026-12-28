@@ -14,7 +14,7 @@
 |[AN-0004 AI 研究](tasks/AN-0004.md)|未排序|Review|附加库待核|
 |[AN-0005 工作台优化](tasks/AN-0005.md)|未排序|Review|统计与焦点待核|
 |[AN-0006 仪表盘与主题](tasks/AN-0006.md)|未排序|Review|主观视觉待验|
-|[AN-0007 Motion System](tasks/AN-0007.md)|待排序|Phase 1 Ready|[Phase 0 已验收](tasks/AN-0007.md#用户批准与实施边界)，下一项 P1.1 Motion Tokens，尚未实施|
+|[AN-0007 Motion System](tasks/AN-0007.md)|待排序|Phase 1 已验收|[Phase 0 已验收](tasks/AN-0007.md#用户批准与实施边界)，[P1.1–P1.9 单书试点已验收](tasks/AN-0007.md#phase-1-总体验收)，其他页面待另行授权|
 |[AN-0008 番茄钟与桌面浮窗](tasks/AN-0008.md)|未排序|Review|文件归属未明|
 
 ## 既有范围及后续依赖
@@ -26,13 +26,13 @@
 |P0-A 已有，部分断言通过|connections.js、roam.js、test.js 的预览、展开、历史、Markdown、外链。|复查长文、失效锚点与实际系统浏览器确认。继续保留原文、滚动和历史。不要重做基础漫游。|
 |工作台已有，部分验证|studio.js、connections.js、insights.js、research.js、desk-tabs.js 与 History.cs 已覆盖图谱、报告、阅读档案、研究、分屏、设置、版本、回收站等。|按[工作台检查表](../工作台设计与验证.md)复测大库、权限、统计口径与恢复。不要把所有第三阶段候选算成完成。|
 |既有读写学习能力，未全验|app.js、tables.js、quotes.js、pdf-flow.js、today.js、planner.js、pomodoro.js、knowledge.js。|保留多分类、OCR、跨页、搜索、计划和专注。按历史审查复查窄屏、计数和摘要，再决定修复。P0-B 无足够依据定位，勿补造。|
-|Phase 1 Ready|[AN-0007](tasks/AN-0007.md) P0 运行审计 → P1 基础能力、轻量 Lab 与单书验证。|按已批准预算回归，单书视觉与交互验收前不推广。|
+|Phase 1 已验收|[AN-0007](tasks/AN-0007.md) P0 运行审计、P1 基础能力、轻量 Lab 与单书验证已完成。|保留原预算，扩展范围待另行授权。|
 |依赖 Phase 0，未实施整套系统|Phase 1 公共参数与生命周期 → 2 藏书室立体与布局过渡 → 3 空间漫游 → 4 图谱与操作反馈 → 5 全局一致性。|逐阶段测试。复用稳定 ID，快速反向切换可中断，虚拟化不退化，关闭动效仍可工作，状态与权限不变。|
 |Idea，未确认|研究资料包、命名工作会话、思考回顾、知识库整理、重读档案。|先验证真实需求与数据模型，再做原型。不得自动发布资料或猜测关系。|
 |Deferred 或已替代|手机和设备连接暂缓。只靠 ZIP、固定主题、仿葡萄园、全屏均匀网格方向已替代。|保留兼容导出和已保存布局。参见[决策](DECISIONS.md)。|
 
 ## 证据缺口
 
-Motion Lab 已纳入 AN-0007-P1.3 计划，仅限隔离合成测试，尚未实施。P0-B 仍无可靠范围。长期想法见[工作台原型](../工作台设计与验证.md)，进入具体探索时分别编号。
+[Motion Lab](../tests/motion-lab/index.html) 已按 AN-0007-P1.3 实施，仅限独立合成测试。P0-B 仍无可靠范围。长期想法见[工作台原型](../工作台设计与验证.md)，进入具体探索时分别编号。
 
 [AN-0009 GitHub 源码基线](tasks/AN-0009.md) · 2026-12-26 · Done，已核对原始 31 条提交的本地与远端基线。
