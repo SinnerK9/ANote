@@ -34,6 +34,8 @@ function fitReadingSplit(){
 }
 narrowReader.addEventListener('change',fitReadingSplit)
 function mode(which){
+ const reuseRoom=which==='shelf'&&isShelf()&&!$('stacks').hidden&&
+  !$('shelf').classList.contains('expanded')&&!scanTask&&!loaded
  stacks.leave()
  if(document.body.classList.contains('focus'))setFocusMode(false)
  document.body.classList.remove('browse','read','dual','focus')
@@ -44,7 +46,7 @@ function mode(which){
  if(which!=='reader')fitReadingSplit()
  $('shelfMode').classList.toggle('active',isShelf())
  $('notesMode').classList.toggle('active',!isShelf())
- if(which!=='reader'){generation++;loaded?.dispose?.();loaded=null;render()}
+ if(which!=='reader'){generation++;loaded?.dispose?.();loaded=null;render(reuseRoom)}
  else renderTree()
  drawTabs()
 }
@@ -147,7 +149,7 @@ function filtered(ignoreQuery=false){
  const words=ignoreQuery?[]:bookQuery().toLowerCase().trim().split(/\s+/)
  return books.filter(b=>(!$('rootFilter').value||b.root===$('rootFilter').value)&&contains(db.books[b.id]||{folders:[]},category)&&stacks.matches(b,words))
 }
-function showBooks(page=0){
+function showBooks(page=0,reuseRoom=false){
  const box=$('results'),view=$('kind').selectedIndex
  const libraryView=view===3
  $('stacks').hidden=!libraryView
@@ -157,7 +159,7 @@ function showBooks(page=0){
  $('libraryTitle').textContent=libraryView?'藏书室':'资料库'
  visibleBooks.clear()
  coverObserver.disconnect()
- if(libraryView){box.replaceChildren();stacks.show(shelfSelection(filtered(true)));return}
+ if(libraryView){box.replaceChildren();stacks.show(shelfSelection(filtered(true)),reuseRoom);return}
  stacks.leave()
  const all=shelfSelection(filtered())
  const pages=Math.ceil(all.length/60)

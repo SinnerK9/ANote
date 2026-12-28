@@ -551,6 +551,15 @@
   await wait(340)
   assert(ui('.volume'),'physical rack')
   {
+   const row=ui('#room .row'),scroll=ui('#room').scrollTop
+   $('homeMode').click()
+   $('shelfMode').click()
+   assert(ui('#room .row')===row&&ui('#room').scrollTop===scroll,'unchanged room survives home')
+   showBooks()
+   assert(ui('#room .row')!==row,'explicit room refresh rebuilds rows')
+   await wait(340)
+  }
+  {
    const width=()=>$('shelf').offsetWidth
    const original=width(),railWidth=$('rail').offsetWidth
    $('homeMode').click()

@@ -100,7 +100,7 @@ function choose(f){
  const all=matches()
  openNote(all.includes(current)?current:all[0])
 }
-function render(){
+function render(reuseRoom=false){
  window.connections?.invalidate()
  renderTree()
  $('tags').replaceChildren()
@@ -116,7 +116,7 @@ function render(){
  window.connections?.mentions()
  window.deskTabs?.sync()
  window.refreshWriting?.()
- if(isShelf())showBooks()
+ if(isShelf())showBooks(0,reuseRoom===true)
 }
 function matches(){
  const q=$('search').value.trim().toLowerCase()

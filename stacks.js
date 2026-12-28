@@ -19,7 +19,7 @@ for(let i=0;i<grain.data.length;i+=4){grain.data.fill(Math.random()*255,i,i+3);g
 ctx.putImageData(grain,0,0);host.style.setProperty('--grain','url('+tile.toDataURL()+')')
 const tones=['#e1c393','#26372a','#782c23','#d39638','#243449','#e4cba5','#19332a','#2a3e53','#673b2d','#e2bc8f','#193827','#802620','#cf9140','#302e2b']
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max)),stage=$('#stage'),room=$('#room'),q=get('findBook'),detail=$('#detail'),form=$('#form')
-let focusView,scrollY0=0,tapTimer,shelves=[]
+let focusView,scrollY0=0,tapTimer,shelves=[],roomCurrent=false
 let roomAnchor,visit,flight
 const roomTracks=new WeakMap()
 const positions=new Map()
@@ -316,7 +316,19 @@ function layout(){
 function autoMatch(sh,f){
  return f.root===sh.root&&f.relative.startsWith(sh.relative)&&(!sh.rule||sh.rule.split(',').includes(f.ext))
 }
-function show(all){
+// Rows keep their original shelf and file references in event handlers.
+function sameRow(a,b){
+ const {books:before,ids:oldIds,...oldRow}=a
+ const {books:after,ids:newIds,...newRow}=b
+ if(before.length!==after.length||JSON.stringify(oldRow)!==JSON.stringify(newRow))return false
+ return before.every((book,i)=>{
+  const next=after[i]
+  return book.file===next.file&&book.name===next.name&&book.subtitle===next.subtitle&&
+   book.author===next.author&&book.spine===next.spine&&book.source===next.source
+ })
+}
+function show(all,reuseRoom=false){
+ const prior=reuseRoom&&roomCurrent&&!focusView?shelves:null
  const words=bookQuery().toLowerCase().trim().split(/\s+/)
  const groups=new Map(),explicit=new Map()
  shelves=layout().map(s=>({...s,ids:new Set(s.exceptions||[]),books:[],key:idOf(s),hit:words.every(w=>s.title.toLowerCase().includes(w))})).sort((a,b)=>Number(b.pinned)-Number(a.pinned))
@@ -351,6 +363,11 @@ function show(all){
   }
   sh.index=i>=0?i:Math.min(10,Math.floor(sh.books.length/3))
  }
+ if(prior?.length&&prior.length===shelves.length&&prior.every((sh,i)=>sameRow(sh,shelves[i]))){
+  shelves=prior
+  return
+ }
+ roomCurrent=false
  const previous=focusView&&shelves.find(s=>s.key===focusView.sh.key&&s.books.length)
  if(previous&&!q.matches(':focus')){
   const current=focusView.list[focusView.current]
@@ -362,6 +379,7 @@ function show(all){
  }
  leave()
  render()
+ roomCurrent=true
 }
 function progress(b){
  const state=db.books[b.file.id]
