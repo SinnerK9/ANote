@@ -6,8 +6,9 @@
 .studioBody{display:grid;grid-template-columns:clamp(166px,16vw,228px) minmax(0,1fr);height:calc(100% - var(--top))}
 #studioNav{background:var(--chrome);padding:22px 12px;border-right:1px solid var(--line);overflow:auto}
 #studioNav button{display:block;width:100%;text-align:left;padding:8px 14px;margin-bottom:4px}
-#studioNav small{display:block;padding:16px 14px 7px;color:var(--muted)}
-#studioNav small:first-child{padding-top:0}
+#studioNav small{display:flex;align-items:center;gap:9px;margin:16px 6px 6px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em;cursor:default}
+#studioNav small:first-child{margin-top:0}
+#studioNav small::after{content:"";flex:1;border-top:1px solid var(--line)}
 #dismissStudio{-webkit-app-region:no-drag}
 #studioPanel,#studioNav,.netList{scrollbar-width:thin}
 #studioPanel{container:bench / inline-size}

@@ -45,7 +45,7 @@ window.studio=(()=>{
   const seqNow=epoch
   panel.dataset.page=name
   if(!modal.open){modal.append(windows);modal.showModal()}
-  for(const b of $('studioNav').children)b.setAttribute('aria-pressed',String(b.dataset.panel===name))
+  for(const b of $('studioNav').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.panel===name))
   panel.replaceChildren();panel.scrollTop=0
   if(name==='research')researchPage(ui,()=>epoch===seqNow&&modal.open)
   else if(name==='origins')sourcePage()
