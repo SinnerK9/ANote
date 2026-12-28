@@ -68,6 +68,26 @@ window.pageMotion=(()=>{
   const job=animate(scene,node,group,[from,to],{...timing,fill:'backwards'})
   return ()=>{if(job)dispose(job)}
  }
+ // The caller supplies a decorative cover in the current layer, never live content.
+ function sharedCover(proxy,from,to,duration,release){
+  const valid=r=>r&&r.width>0&&r.height>0&&[r.left,r.top,r.width,r.height].every(Number.isFinite)
+  if(!valid(from)||!valid(to)||motionLevel()!=='full'||document.hidden||unavailable(proxy)){
+   proxy.remove()
+   release()
+   return
+  }
+  proxy.inert=true
+  proxy.setAttribute('aria-hidden','true')
+  Object.assign(proxy.style,{position:'fixed',pointerEvents:'none',transformOrigin:'0 0',
+   left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'})
+  const move='translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)'
+  const scale='scale('+from.width/to.width+','+from.height/to.height+')'
+  const job=animate('shared',proxy,'cover',[{transform:move+' '+scale},{transform:'none'}],
+   {duration,easing:ease,fill:'both'},proxy)
+  if(!job)return release()
+  job.release=release
+  return ()=>dispose(job)
+ }
  // Unit progress, velocity per second. Only the lab drives this optional integrator.
  function springStep({position,velocity},target,elapsedMs,durationMs,damping){
   const dt=Math.max(0,Math.min(32,elapsedMs))/1000
@@ -296,5 +316,5 @@ window.pageMotion=(()=>{
  publishTokens()
  reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper,tokens,refreshLevel,transition,springStep}
+ return {sync,reset,revealPaper,tokens,refreshLevel,transition,springStep,sharedCover}
 })()
