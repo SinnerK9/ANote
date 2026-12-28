@@ -1,0 +1,60 @@
+:root{color-scheme:light dark;--paper:#f6f5ef;--sheet:#fffef9;--ink:#213830;--muted:#596d63;--green:#205b49;--line:#d9dfd6;--wash:#e5ebe3;--wood:#bf9871}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#17211f;--sheet:#202f2b;--ink:#eef2ea;--muted:#b3c7ba;--green:#a4d8be;--line:#42574e;--wash:#2b413a;--wood:#977858}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(980px,94%);margin:clamp(18px,5vh,56px) auto}
+header,h2,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:22px}
+a{color:var(--green);text-underline-offset:4px}
+header small,h2 span,header>span,p,[role=status]{color:var(--muted);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+header small{letter-spacing:.12em;color:var(--green)}
+h1{font:600 clamp(26px,4vw,36px)/1.4 "Songti SC",SimSun,serif;margin:4px 0 0}
+h2{font-size:16px;margin:0;padding:16px 20px}
+.pair,.settings{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section,.controls{border:1px solid var(--line);background:var(--sheet);border-radius:16px;overflow:hidden}
+.stage{container-type:inline-size;background:radial-gradient(ellipse at 50% 20%,var(--sheet),var(--wash));overflow:hidden}
+.set{height:clamp(214px,68cqw,330px);display:flex;gap:4cqw;position:relative;align-items:flex-end;justify-content:center;padding-bottom:12cqw;perspective:650px}
+.set::before{content:"";position:absolute;inset:auto 6% calc(12cqw - 8px);height:8px;background:linear-gradient(#dfc3a0,var(--wood) 45%);box-shadow:0 8px 13px #452e1c26;border-radius:2px}
+.set>div{position:relative;display:grid;place-items:center;box-shadow:0 4px 6px #17271e33,0 12px 20px #17271e14;color:#fff7da}
+.book{width:25cqw;height:36cqw;background:linear-gradient(90deg,#133b35,#246454 6%,#123831 8%,#245949 12%,#16443e);border-radius:4% 6% 6% 4%;border-right:1cqw double #d3bea0;overflow:hidden}
+.book b{font:500 3.6cqw SimSun,serif;letter-spacing:.13em;margin-left:1.7cqw}
+.book small{font-size:2cqw;letter-spacing:.2em}
+.book i{width:10cqw;height:10cqw;border-radius:50%;background:linear-gradient(#f0d598 48%,transparent 48%),repeating-linear-gradient(172deg,#e6c08b 0 1px,transparent 1px 1cqw)}
+.tile{width:13cqw;aspect-ratio:1;border-radius:14%;background:#b06447;font:italic 4.5cqw Georgia,serif}
+.tile:nth-child(3){background:#516957}
+.tile:last-child{background:#435d72}
+.controls{margin-top:16px;padding:22px 26px}
+.settings{grid-template-columns:1.25fr repeat(3,1fr);gap:4%}
+#mode{font:inherit;color:var(--green);background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:3px 6px;cursor:pointer}
+h2{min-height:68px}
+fieldset,legend{border:none;padding:0;margin:0;min-width:0}
+.levels{display:flex;background:var(--wash);padding:3px;border-radius:9px;margin-top:8px}
+.levels label{flex:1;position:relative}
+.levels input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.levels span{display:block;text-align:center;border-radius:7px;padding:5px 0}
+input:checked+span{background:var(--sheet);color:var(--green);font-weight:600;box-shadow:0 1px 4px #182e251c}
+input:focus-visible+span,:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input[type=range]{display:block;width:100%;margin:16px 0 0;height:24px;accent-color:var(--green)}
+output{float:right;color:var(--green);font-variant-numeric:tabular-nums}
+p{margin:16px 0}
+.actions{border-top:1px solid var(--line);padding-top:18px;justify-content:flex-start}
+button{font:inherit;color:inherit;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);cursor:pointer}
+button:hover{border-color:var(--green)}
+#toggle{background:var(--green);color:var(--sheet);min-width:108px;border-color:transparent}
+[role=status]{margin-left:auto;font-variant-numeric:tabular-nums}
+[role=status] b{color:var(--ink)}
+@media(max-width:840px){
+ .settings{grid-template-columns:1fr 1fr;gap:12px 20px}
+ .controls{padding:16px}
+ .actions{gap:8px}
+ [role=status]{width:100%;margin-top:6px}
+}
+@media(max-width:550px){
+ .pair{grid-template-columns:1fr}
+ .stage{max-width:340px;margin:auto}
+ h2{padding:8px 16px}
+ button{padding:8px 12px}
+ #toggle{min-width:84px}
+}

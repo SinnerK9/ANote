@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>ANote · 书封过渡</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="shared.css">
+<main>
+ <header>
+  <div><small>ANote　 /　 P1.5</small><h1>动效实验室</h1></div>
+  <nav><a href="index.html">方块重排</a>　<a href="spring.html">弹簧与缓动对照</a></nav>
+ </header>
+ <section>
+  <h2>从书架到详情 <span>独立样本 · 不保存设置</span></h2>
+  <div id="shelfStrip" tabindex="0" aria-label="可横向滚动的模拟书架">
+   <div class="rack">
+    <button id="source" aria-label="打开《潮汐手记》详情" aria-haspopup="dialog"></button>
+    <div class="spines" aria-hidden="true"></div>
+   </div>
+  </div>
+ </section>
+ <div class="controls">
+  <div class="settings">
+   <fieldset><legend>动效等级</legend>
+    <div class="levels">
+     <label><input name="level" type="radio" value="full" checked><span>完整</span></label>
+     <label><input name="level" type="radio" value="soft"><span>简化</span></label>
+     <label><input name="level" type="radio" value="off"><span>关闭</span></label>
+    </div>
+   </fieldset>
+   <label>时长 <output for="duration" id="ms"></output>
+    <input type="range" min="80" max="1600" step="20" id="duration" value="480">
+   </label>
+  </div>
+  <p>点击《潮汐手记》打开详情，按 Esc 返回。试着在移动途中返回，或横向滚动书架后再打开。</p>
+  <div class="actions">
+   <button id="toggle">打开详情</button><button id="reset">重置</button>
+   <div role="status"><span id="state">就绪</span>　耗时 <b id="elapsed">0</b> ms　活动 <b id="count">0</b></div>
+  </div>
+ </div>
+</main>
+<dialog id="detail" aria-labelledby="title">
+ <div class="sheet">
+  <div id="target"></div>
+  <div><small>自然随笔　 /　 卷一</small>
+   <h1 id="title">潮汐手记</h1>
+   <p>潮水退去，礁石间留下许多小小的海。风从灯塔那边吹来，一池一池地掀起波纹。</p>
+   <button id="back" autofocus>返回书架　Esc</button>
+  </div>
+ </div>
+</dialog>
+<template id="jacket">
+ <svg viewBox="0 0 160 224" class="cover" aria-hidden="true" focusable="false">
+  <rect width="160" height="224" fill="#174c47"/>
+  <path d="M0 0H8V224H0Z" fill="#113936"/>
+  <path d="M10 0V224M17 12H150V212H17Z" fill="none" stroke="#ddc596" stroke-width=".6"/>
+  <circle cx="100" cy="102" r="25" fill="#edc58a"/>
+  <path d="M17 110Q46 87 78 103T150 103V170H17" fill="#21615b"/>
+  <path d="M17 119Q43 106 76 118T150 114V170H17" fill="#174c47"/>
+  <g stroke="#e1c897" fill="none" stroke-width=".8">
+   <path d="M17 130Q50 112 86 128T150 124M17 141Q46 124 82 139T150 136M17 152Q46 136 80 151T150 149"/>
+  </g>
+  <g fill="#f9dfae" font-family="SimSun,serif" text-anchor="middle">
+   <text x="84" y="51" font-size="21" letter-spacing="3">潮汐手记</text>
+   <text x="84" y="194" font-size="10" letter-spacing="4">卷一</text>
+  </g>
+ </svg>
+</template>
+<script src="fixture.js"></script>
+<script src="../../motion.js"></script>
+<script src="shared.js"></script>
+</html>

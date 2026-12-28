@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>ANote · 方块重排</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="layout.css">
+<main>
+ <header>
+  <div><small>ANote　 /　 P1.6</small><h1>动效实验室</h1></div>
+  <nav><a href="cover.html">书封过渡</a>　<a href="spring.html">弹簧与缓动对照</a></nav>
+ </header>
+ <section>
+  <h2>方块重排 <span>独立样本 · 不保存设置</span></h2>
+  <div class="board">
+   <div id="track" aria-label="模拟书架">
+    <div data-layout-key="1"><div class="face">01</div></div>
+    <div data-layout-key="2"><div class="face">02</div></div>
+    <div data-layout-key="3"><div class="face">03</div></div>
+   </div>
+  </div>
+ </section>
+ <div class="controls">
+  <div class="settings">
+   <fieldset><legend>动效等级</legend>
+    <div class="levels">
+     <label><input name="level" type="radio" value="full" checked><span>完整</span></label>
+     <label><input name="level" type="radio" value="soft"><span>简化</span></label>
+     <label><input name="level" type="radio" value="off"><span>关闭</span></label>
+    </div>
+   </fieldset>
+   <label>时长 <output for="duration" id="ms"></output>
+    <input type="range" min="80" max="1600" step="20" id="duration" value="480">
+   </label>
+  </div>
+  <p>换位时，最左侧的方块会移到末尾。试试在移动途中再次换位，或移除 02，再把它插回原位。</p>
+  <div class="actions">
+   <button id="toggle">换位</button>
+   <button id="insert">移除 02</button>
+   <button id="compact">缩小方块</button>
+   <button id="reset">重置</button>
+   <div role="status"><span id="state">就绪</span>　耗时 <b id="elapsed">0</b> ms　活动 <b id="count">0</b></div>
+  </div>
+ </div>
+</main>
+<script src="fixture.js"></script>
+<script src="../../motion.js"></script>
+<script src="layout.js"></script>
+</html>

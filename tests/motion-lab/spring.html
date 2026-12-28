@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>ANote · 动效实验室</title>
+<link rel="stylesheet" href="lab.css">
+<main>
+ <header>
+  <div><small>ANote　 /　 P1.4</small><h1>动效实验室</h1></div>
+  <nav><a href="index.html">方块重排</a>　<a href="cover.html">书封过渡</a></nav>
+ </header>
+ <div class="pair">
+  <section><h2><select id="mode" aria-label="左侧对照方式"><option value="spring">弹簧</option><option value="instant">即时切换</option></select><span id="settle"></span></h2><div class="stage"></div></section>
+  <section><h2>缓动对照 <span id="effective"></span></h2><div class="stage"></div></section>
+ </div>
+ <template id="sample">
+  <div class="set" aria-hidden="true">
+   <div class="book"><b>潮汐手记</b><i></i><small>卷 一</small></div>
+   <div class="tile">01</div><div class="tile">02</div><div class="tile">03</div>
+  </div>
+ </template>
+ <div class="controls">
+  <div class="settings">
+   <fieldset><legend>动效等级</legend>
+    <div class="levels">
+     <label><input name="level" type="radio" value="full" checked><span>完整</span></label>
+     <label><input name="level" type="radio" value="soft"><span>简化</span></label>
+     <label><input name="level" type="radio" value="off"><span>关闭</span></label>
+    </div>
+   </fieldset>
+   <label>时长 <output for="duration" id="ms"></output>
+    <input type="range" min="80" max="1600" step="20" id="duration">
+   </label>
+   <label>深度 <output for="depth" id="px"></output>
+    <input type="range" min="0" max="96" step="2" id="depth">
+   </label>
+   <label>阻尼比 <output for="damping" id="ratio"></output>
+    <input type="range" min="0.55" max="1" step="0.05" id="damping" value="0.80">
+   </label>
+  </div>
+  <p id="hint"></p>
+  <div class="actions">
+   <button id="toggle">展开</button><button id="replay">重播</button><button id="reset">重置</button>
+   <div role="status"><span id="state">就绪</span>　耗时 <b id="elapsed">0</b> ms　活动 <b id="count">0</b></div>
+  </div>
+ </div>
+</main>
+<script src="fixture.js"></script>
+<script src="../../motion.js"></script>
+<script src="lab.js"></script>
+</html>
