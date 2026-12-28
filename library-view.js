@@ -98,7 +98,9 @@ function applyReadingTheme(){
  const roomKey=draftLook.roomScheme||global
  const room=palettes[roomKey]
  const root=document.documentElement
- root.dataset.theme=scheme
+ // The desktop clock observes this attribute and reads the accent after this batch.
+ if(root.dataset.theme!==scheme||document.body.style.getPropertyValue('--green')!==palettes[scheme].green)
+  root.dataset.theme=scheme
  if(document.body.classList.contains('home'))window.study?.scene()
  root.toggleAttribute('data-dark',darkThemes.has(scheme))
  for(const token of paletteKeys){
