@@ -68,6 +68,50 @@ window.pageMotion=(()=>{
   const job=animate(scene,node,group,[from,to],{...timing,fill:'backwards'})
   return ()=>{if(job)dispose(job)}
  }
+ // Only direct, keyed wrappers participate. Leave transforms on their children intact.
+ function layoutRects(container){
+  const rects=new Map()
+  if(document.hidden||motionLevel()==='off'||unavailable(container))return rects
+  for(const node of container.children){
+   const key=node.dataset.layoutKey
+   if(!key||node.hidden||!node.checkVisibility({visibilityProperty:true}))continue
+   const r=node.getBoundingClientRect()
+   if(!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)continue
+   // An ambiguous key must never send an item to another instance.
+   rects.set(key,rects.has(key)?null:{node,r})
+  }
+  return rects
+ }
+ function flip(container,before,duration,path){
+  // The caller already applied the new layout. Remove only this batch's old offsets.
+  clear(container)
+  const after=layoutRects(container),effects=[]
+  const {level,easing,space}=tokens()
+  for(const [key,item] of after){
+   if(!item)continue
+   const {node,r}=item,first=before.get(key)?.r
+   let frames,ms=duration
+   if(!first||level==='soft'){
+    frames=[{opacity:0},{opacity:1}]
+    ms=Math.min(duration,space,160)
+   }else{
+    const x=first.left-r.left+(first.width-r.width)/2
+    const y=first.top-r.top+(first.height-r.height)/2
+    const sx=first.width/r.width,sy=first.height/r.height
+    if(!x&&!y&&sx===1&&sy===1)continue
+    const lift=path?.(node,first,r)||0
+    const steps=lift?12:1
+    frames=Array.from({length:steps+1},(_,i)=>{
+     const t=i/steps,u=1-t
+     const dy=y*u-lift*Math.sin(t*Math.PI)
+     return {transform:'translate('+x*u+'px,'+dy+'px) scale('+(1+(sx-1)*u)+','+(1+(sy-1)*u)+')'}
+    })
+   }
+   const job=animate(container,node,'layout',frames,{duration:ms,easing,fill:'backwards'})
+   if(job)effects.push(job.fx)
+  }
+  return effects
+ }
  // The caller supplies a decorative cover in the current layer, never live content.
  function sharedCover(proxy,from,to,duration,release){
   const valid=r=>r&&r.width>0&&r.height>0&&[r.left,r.top,r.width,r.height].every(Number.isFinite)
@@ -316,5 +360,5 @@ window.pageMotion=(()=>{
  publishTokens()
  reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper,tokens,refreshLevel,transition,springStep,sharedCover}
+ return {sync,reset,revealPaper,tokens,refreshLevel,transition,springStep,sharedCover,layoutRects,flip}
 })()
