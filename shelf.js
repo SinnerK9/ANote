@@ -220,19 +220,30 @@ function plain(doc){
 const decode=buf=>{
  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{return new TextDecoder('gb18030').decode(buf)}
 }
-async function loadDoc(b){
- const entry=byId.get(b.id)||b
- if(entry.state&&entry.state!=='ok'||entry.changed)throw Error('文件状态异常，请在工作台 → 资料来源中核对。')
+async function resourceBlob(b){
  const res=await fetch('resource/'+b.id)
  if(!res.ok)throw Error('未找到原文件，请刷新书库。')
- const blob=await res.blob(),ext=b.ext
+ return res.blob()
+}
+async function loadDoc(b,reading=false){
+ const entry=byId.get(b.id)||b
+ if(entry.state&&entry.state!=='ok'||entry.changed)throw Error('文件状态异常，请在工作台 → 资料来源中核对。')
+ const ext=b.ext
  if(ext==='pdf'){
   const pdf=await import('./pdfjs-dist/build/pdf.min.mjs')
   pdf.GlobalWorkerOptions.workerSrc=location.origin+'/pdfjs-dist/build/pdf.worker.min.mjs'
   const base=location.origin+'/pdfjs-dist/'
-  const file=await pdf.getDocument({data:await blob.arrayBuffer(),cMapUrl:base+'cmaps/',cMapPacked:true,useWorkerFetch:false,standardFontDataUrl:base+'standard_fonts/',wasmUrl:base+'wasm/',isEvalSupported:false}).promise
-  return {pdf,file,count:file.numPages,dispose:()=>file.destroy(),text:async i=>(await (await file.getPage(i)).getTextContent()).items.map(x=>x.str).join('')}
+  // Only an explicit read starts the worker alongside the validated resource request.
+  // PDF.js owns its default worker, but an injected worker belongs to this document.
+  const worker=reading?new pdf.PDFWorker():null
+  try{
+   const [data]=await Promise.all([resourceBlob(b).then(blob=>blob.arrayBuffer()),worker?.promise])
+   const file=await pdf.getDocument({data,worker,cMapUrl:base+'cmaps/',cMapPacked:true,useWorkerFetch:false,standardFontDataUrl:base+'standard_fonts/',wasmUrl:base+'wasm/',isEvalSupported:false}).promise
+   const dispose=async()=>{try{await file.destroy()}finally{worker?.destroy()}}
+   return {pdf,file,count:file.numPages,dispose,text:async i=>(await (await file.getPage(i)).getTextContent()).items.map(x=>x.str).join('')}
+  }catch(error){worker?.destroy();throw error}
  }
+ const blob=await resourceBlob(b)
  if(['epub','mobi','azw','azw3','fb2'].includes(ext)){
   const {makeBook}=await import('./foliate-js/view.js')
   const book=await makeBook(new File([blob],b.name))
@@ -302,7 +313,7 @@ async function readBook(b,page,dual=document.body.classList.contains('dual')){
  $('paper').textContent='正在打开…';$('caption').textContent=b.name;$('readProgress').hidden=true
  loaded?.dispose?.();loaded=null
  try{
-  const doc=await loadDoc(b)
+  const doc=await loadDoc(b,true)
   if(token!==generation){doc.dispose?.();return}
   if(!doc.count)throw Error('没有可阅读的内容')
   loaded=doc
