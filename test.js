@@ -2,6 +2,55 @@
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
  const finish=data=>chrome.webview.postMessage({id:0,action:'done',data})
  const assert=(x,msg)=>{if(!x)throw Error(msg)}
+ async function checkMotionLifetime(){
+  const original=draftLook,focus=document.activeElement
+  const box=document.createElement('div'),a=document.createElement('button'),b=document.createElement('div')
+  box.style.cssText='position:fixed;left:-500px;top:0'
+  a.style.cssText='opacity:.8;transition:none'
+  const style=a.style.cssText
+  box.append(a,b);document.body.append(box)
+  const fade=(node,to=1)=>pageMotion.transition('test',node,'fade',{opacity:1-to},{opacity:to},{duration:10000})
+  try{
+   previewLook({...original,motion:'full'})
+   if(document.hidden||reduceMotion.matches){
+    fade(a);assert(!a.getAnimations().length,'inactive transition')
+    return
+   }
+   a.focus({preventScroll:true})
+   let clicks=0,stop
+   a.onclick=()=>{clicks++;stop=fade(a)}
+   a.click()
+   const first=a.getAnimations()[0],late=first.onfinish
+   first.pause();first.currentTime=4000
+   const midway=+getComputedStyle(a).opacity
+   const other=fade(b)
+   const scale=pageMotion.transition('test',a,'scale',{scale:'.8'},{scale:'1'},{duration:10000})
+   const reverse=fade(a,0)
+   stop();stop();late()
+   assert(midway>.39&&midway<.41&&Math.abs(+getComputedStyle(a).opacity-midway)<.01,'reverse from current pose')
+   assert(first.playState==='idle'&&a.getAnimations().length===2&&b.getAnimations().length===1,'ownership isolation')
+   reverse();reverse()
+   assert(a.getAnimations().length===1&&getComputedStyle(a).opacity==='0.8','release one group')
+   scale();other()
+   assert(clicks===1&&document.activeElement===a&&a.style.cssText===style,'motion preserves action focus style')
+   fade(b);const removed=b.getAnimations()[0]
+   b.remove();await Promise.resolve()
+   assert(removed.playState==='idle','detached motion')
+   fade(a);const hidden=a.getAnimations()[0]
+   box.hidden=true;await Promise.resolve()
+   assert(hidden.playState==='idle','hidden ancestor')
+   box.hidden=false
+   fade(a);window.dispatchEvent(new Event('blur'))
+   assert(!a.getAnimations().length,'blur cleanup')
+   fade(a);document.dispatchEvent(new Event('visibilitychange'))
+   assert(!a.getAnimations().length,'visibility cleanup')
+   fade(a);previewLook({...original,motion:'off'});fade(a)
+   assert(!a.getAnimations().length,'off cleanup')
+  }finally{
+   pageMotion.reset();pageMotion.reset()
+   box.remove();previewLook(original);focus?.focus({preventScroll:true})
+  }
+ }
  function checkMotionTokens(){
   const original=draftLook,stored=localStorage.getItem('anote.look')
   const probe=document.createElement('div')
@@ -73,6 +122,7 @@
   }
   assert(window.Vditor,'no Vditor')
   checkMotionTokens()
+  await checkMotionLifetime()
   assert(!$('today').hidden&&$('totals').children.length===4,'home startup')
   $('notesMode').click()
   if(!current&&!$('empty').hidden){
@@ -922,6 +972,8 @@
    assert(+getComputedStyle($('homeMode').querySelector('svg')).scale<.95,'dock press')
    await pointer({type:'mouseReleased',buttons:0,...tap});await wait(35)
    assert($('rail').querySelectorAll('.clickWave').length>1,'dock wave')
+   const ring=$('homeMode').querySelector('.clickWave i')
+   assert(ring&&Math.abs(parseFloat(ring.style.left)-15)<=1&&Math.abs(parseFloat(ring.style.top)-15)<=1,'dock wave origin')
    await wait(850)
    assert(!$('rail').querySelector('.clickWave'),'dock cleanup')
   }

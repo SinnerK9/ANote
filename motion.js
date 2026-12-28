@@ -1,6 +1,6 @@
 // Observe completed navigation, never delay it. Group same-turn mode changes into one entrance.
 window.pageMotion=(()=>{
- const running=new Map()
+ const running=new Set()
  const ease='cubic-bezier(.24,.62,.22,1)'
  // Durations in ms, lift and Z depth in CSS px. Soft is opacity only.
  const levels={
@@ -24,17 +24,52 @@ window.pageMotion=(()=>{
   style.setProperty('--motion-depth',next.depth+'px')
   published=next
  }
- function clear(group){
-  for(const [effect,key] of running)if(!group||group===key){
-   if(effect.id==='shelfCurtain')effect.effect.target.remove()
-   running.delete(effect);effect.cancel()
-  }
+ const unavailable=node=>!node.isConnected||node.closest('[hidden]')
+ const lifetime=new MutationObserver(()=>{
+  for(const job of running)if(unavailable(job.node))dispose(job)
+ })
+ // The job object is the generation token. A stale callback cannot release its successor.
+ function dispose(job){
+  if(!running.delete(job))return
+  if(!running.size)lifetime.disconnect()
+  job.fx.onfinish=job.fx.oncancel=null
+  job.fx.cancel()
+  job.overlay?.remove()
+  job.release?.()
+  if(pressed===job)pressed=null
  }
- function play(group,node,from,to,duration,delay=0,easing=ease){
-  if(!node||motionLevel()==='off'||document.hidden)return
-  const effect=node.animate([from,to],{duration,delay,easing,fill:'backwards'})
-  running.set(effect,group)
-  effect.oncancel=effect.onfinish=()=>running.delete(effect)
+ function clear(scene){
+  for(const job of running)if(!scene||job.scene===scene)dispose(job)
+ }
+ // The caller owns the final DOM state. Only the temporary visual layer is cancelled.
+ function animate(scene,node,group,frames,timing,overlay=null){
+  if(!node||document.hidden||motionLevel()==='off'||unavailable(node)){
+   overlay?.remove()
+   return
+  }
+  for(const old of running){
+   if(old.scene!==scene||old.node!==node||old.group!==group)continue
+   const style=getComputedStyle(node),start={...frames[0]}
+   for(const key of Object.keys(start))if(key in style)start[key]=style[key]
+   frames=[start,...frames.slice(1)]
+   timing={...timing,delay:0}
+   dispose(old)
+   break
+  }
+  const fx=node.animate(frames,timing)
+  const job={scene,node,group,fx,overlay}
+  if(!running.size)lifetime.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})
+  running.add(job)
+  fx.oncancel=()=>dispose(job)
+  if(timing.fill!=='forwards')fx.onfinish=()=>dispose(job)
+  return job
+ }
+ function transition(scene,node,group,from,to,timing){
+  const job=animate(scene,node,group,[from,to],{...timing,fill:'backwards'})
+  return ()=>{if(job)dispose(job)}
+ }
+ function play(scene,node,from,to,duration,delay=0,easing=ease){
+  animate(scene,node,'entrance',[from,to],{duration,delay,easing,fill:'backwards'})
  }
  function enter(node,x=0,y=0,delay=0,duration=235,group='page',scale=1){
   if(motionLevel()==='soft'||(!x&&!y&&scale===1)){
@@ -61,8 +96,12 @@ window.pageMotion=(()=>{
    const changed=next==='note'&&noteChanged||next==='reader'&&(bookChanged||split!==dual||split&&noteChanged)
    if(next===previous&&!changed)return
    dual=split;last=next;note=current?.id;book=active?.id
-   clear('page')
-   clear('paper')
+   const stale=[...running].filter(job=>job.scene==='page'||job.scene==='paper')
+   try{navigate(next,previous,split,noteChanged,bookChanged)}
+   finally{for(const job of stale)dispose(job)}
+  })
+ }
+ function navigate(next,previous,split,noteChanged,bookChanged){
    if(document.documentElement.hasAttribute('data-launch')||motionLevel()==='off'||document.hidden)return
    if(motionLevel()==='soft')return enter(next==='reader'&&split&&noteChanged?root.note:root[next],0,0,0,210)
    if(next==='note'||next==='reader'&&split&&(previous!=='reader'||noteChanged||!bookChanged)){
@@ -94,19 +133,16 @@ window.pageMotion=(()=>{
      Object.assign(strip.style,{position:'fixed',pointerEvents:'none',zIndex:14,background:tint,opacity:.96,
       left:box.left+i*box.width/5+'px',top:box.top+'px',width:box.width/5+.5+'px',height:box.height+'px',transformOrigin:'top'})
      document.body.append(strip)
-     const fx=strip.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:420,delay:i*46,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'})
-     fx.id='shelfCurtain';running.set(fx,'page')
-     fx.onfinish=fx.oncancel=()=>{strip.remove();running.delete(fx)}
+     const job=animate('page',strip,'curtain',[{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:420,delay:i*46,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'},strip)
+     if(job)job.fx.id='shelfCurtain'
     }
    }else if(next==='reader'&&!(previous==='reader'&&split&&noteChanged&&!bookChanged)){
     enter($('bookTitle'),28,0,0,350)
     if(!bookChanged&&loaded&&!loaded.entering)revealPaper()
    }
-  })
  }
  function revealPaper(){
   if(route()!=='reader')return
-  clear('paper')
   const paper=$('paper')
   if(motionLevel()==='full'){
    play('paper',paper,{opacity:.05,clipPath:'inset(0 0 42% 0)'},{opacity:1,clipPath:'inset(0 0 0% 0)'},430)
@@ -121,8 +157,9 @@ window.pageMotion=(()=>{
   const watch=new MutationObserver(()=>{
    const activeIndex=box.open?[...$(tabs).children].findIndex(b=>b.getAttribute('aria-pressed')==='true'):-1
    if(index===activeIndex)return
-   const old=index;index=activeIndex;clear(id)
-   if(!box.open||index<0)return
+   const old=index;index=activeIndex
+   if(!box.open||index<0)return clear(id)
+   for(const job of running)if(job.scene===id&&job.node===box)dispose(job)
    if(old<0)enter(box,0,30,0,360,id,.955)
    else {
     const dir=index>old?1:-1
@@ -171,10 +208,8 @@ window.pageMotion=(()=>{
   if(!frame)frame=requestAnimationFrame(magnify)
  })
  for(const event of ['pointerleave','pointercancel','scroll'])rail.addEventListener(event,clearDock)
- window.addEventListener('blur',clearDock)
  // Keep the wave clipped to each surface, including gaps between cards.
- const pulses=new Set()
- let pressed,pressEffect
+ let pressed
  function target(e){
   if(motionLevel()!=='full'||document.hidden||$('today').classList.contains('layingOut'))return
   if(e.target.closest('input:not([type=checkbox]),textarea,select,[disabled]'))return
@@ -182,25 +217,20 @@ window.pageMotion=(()=>{
  }
  function release(){
   if(!pressed)return
-  const node=pressed
-  pressed=null
-  const start=getComputedStyle(node).scale
-  pressEffect?.cancel()
-  if(motionLevel()==='full')node.animate({scale:[start==='none'?'1':start,'1.01','0.998','1']},{duration:310,easing:'ease-out'})
+  const job=pressed
+  if(motionLevel()!=='full'||document.hidden||unavailable(job.node))return dispose(job)
+  animate('press',job.node,'scale',[{scale:'1'},{scale:'1.01'},{scale:'.998'},{scale:'1'}],{duration:310,easing:'ease-out'})
  }
  document.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return
   const surface=target(e)
   if(!surface)return
   release()
-  pressed=surface.closest('#rail')?surface.querySelector('svg'):surface
-  if(pressed)pressEffect=pressed.animate({scale:['1',pressed===surface?getComputedStyle(surface).getPropertyValue('--press-scale').trim():'.86']},{duration:105,fill:'forwards',easing:'ease-out'})
+  const node=surface.closest('#rail')?surface.querySelector('svg'):surface
+  const scale=node===surface?getComputedStyle(surface).getPropertyValue('--press-scale').trim():'.86'
+  pressed=animate('press',node,'scale',[{scale:'1'},{scale}],{duration:105,fill:'forwards',easing:'ease-out'})
  },true)
- for(const name of ['pointerup','pointercancel','blur'])window.addEventListener(name,release)
- function stopWave(){
-  for(const node of pulses)node.remove()
-  pulses.clear()
- }
+ for(const name of ['pointerup','pointercancel'])window.addEventListener(name,release)
  function wave(surface,event){
   const dock=rail.contains(surface)
   const bounds=surface.getBoundingClientRect()
@@ -209,29 +239,33 @@ window.pageMotion=(()=>{
   const y=event.detail?event.clientY:bounds.top+bounds.height/2
   const nodes=dock?rail.querySelectorAll('button'):document.querySelectorAll('#dayGrid>section,#sceneClock')
   const reach=dock?230:Math.hypot(innerWidth,innerHeight)
-  stopWave()
-  const boxes=Array.from(nodes,n=>[n,n.getBoundingClientRect()])
-  for(const [node,r] of boxes){
+  clear('wave')
+  // Read geometry before inserting any masks so each ring shares one layout.
+  const targets=[]
+  for(const node of nodes){
+   const r=node.getBoundingClientRect()
    if(!r.width||!r.height)continue
    const distance=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))
    if(distance>reach)continue
+   const factor=r.width/node.offsetWidth
+   const left=(x-r.left)/factor+node.scrollLeft-node.clientLeft
+   const top=(y-r.top)/factor+node.scrollTop-node.clientTop
+   targets.push({node,left,top,size:2*reach/factor})
+  }
+  for(const {node,left,top,size} of targets){
    const mask=element(node,'span','','clickWave')
    mask.setAttribute('aria-hidden','true')
-   pulses.add(mask)
    const ring=element(mask,'i')
-   const factor=r.width/node.offsetWidth
-   ring.style.left=((x-r.left)/factor+node.scrollLeft-node.clientLeft)+'px'
-   ring.style.top=((y-r.top)/factor+node.scrollTop-node.clientTop)+'px'
-   const size=2*reach/factor
+   ring.style.left=left+'px'
+   ring.style.top=top+'px'
    ring.style.width=ring.style.height=size+'px'
    const strength=node===surface?1:dock?.62:.38
-   const effect=ring.animate([
+   animate('wave',ring,'pulse',[
     {scale:'.001',opacity:strength},
     {scale:'.39',opacity:strength*.72,offset:.2},
     {scale:'.78',opacity:strength*.36,offset:.5},
     {scale:'1',opacity:0}
-   ],{duration:dock?680:1100})
-   effect.onfinish=effect.oncancel=()=>{mask.remove();pulses.delete(mask)}
+   ],{duration:dock?680:1100},mask)
   }
  }
  document.addEventListener('click',e=>{
@@ -239,11 +273,12 @@ window.pageMotion=(()=>{
   const surface=target(e)
   if(surface)wave(surface,e)
  },true)
- const reset=()=>{clear();clearDock();pressed=null;pressEffect?.cancel();stopWave()}
+ const reset=()=>{clear();clearDock()}
+ window.addEventListener('blur',reset)
  $('motion').addEventListener('change',()=>enter($('typeSample'),32,0,0,430,'sample'))
  function refreshLevel(){publishTokens();reset()}
  publishTokens()
  reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper,tokens,refreshLevel}
+ return {sync,reset,revealPaper,tokens,refreshLevel,transition}
 })()
