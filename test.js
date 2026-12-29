@@ -801,6 +801,11 @@
    assert(Math.abs(share-(narrow?.6:.5))<.03,'split share '+share)
    assert($('paper').scrollWidth<=$('paper').clientWidth+1&&readingPage===2,'split fit width and keep page '+readingPage)
    if(narrow){
+    for(const size of [1250,1251,1130]){
+     await request('testWidth',{width:size});await wait(300)
+     const ratio=$('reader').offsetWidth/($('reader').offsetWidth+document.querySelector('body>main').offsetWidth)
+     assert(document.body.classList.contains('collapsed')&&Math.abs(ratio-share)<.01&&readingPage===2,'resize preserves split '+innerWidth)
+    }
     $('menu').click()
     assert(!document.body.classList.contains('collapsed'),'manual expand')
    }

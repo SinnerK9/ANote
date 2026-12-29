@@ -72,7 +72,7 @@ fieldset{border:1px solid var(--line);border-radius:10px}
 #lookupList svg text:hover{text-decoration:underline}
 #paper.continuous{overflow-anchor:none;scrollbar-gutter:stable;min-height:0;user-select:text}
 #paper.continuous.fitWidth{overflow-x:hidden}
-@media(max-width:1250px){body.dual #reader{flex-grow:var(--readerWeight,1.5)}}
+body.dual.compactSplit #reader{flex-grow:var(--readerWeight,1.5)}
 .sheet{--scale-round-x:1px;--scale-round-y:1px;overflow:hidden}
 .sheet+.sheet{margin-top:16px}
 .sheet canvas{pointer-events:none;user-select:none}

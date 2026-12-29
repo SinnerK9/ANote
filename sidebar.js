@@ -51,7 +51,7 @@ function initSidebar(){
  $('findRow').prepend(icon('quickSearch'))
  $('notesMode').classList.add('active')
  $('menu').onclick=()=>{
-  if(document.body.classList.contains('dual')){manualSide=true;autoFolded=false}
+  if(document.body.classList.contains('dual'))autoFolded=false
   sidebarVisible(document.body.classList.contains('collapsed'))
  }
  $('quickSearch').onclick=()=>{

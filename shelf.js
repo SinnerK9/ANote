@@ -21,18 +21,21 @@ function bookCount(f){
 }
 const errorMessage=e=>alert(e.message||String(e))
 const narrowReader=matchMedia('(max-width: 1250px)')
-let autoFolded=false,manualSide=false
+let autoFolded=false,inSplit=false
 function fitReadingSplit(){
- const dual=document.body.classList.contains('dual')
- if(!dual)manualSide=false
- if(!dual||!narrowReader.matches){
+ const classes=document.body.classList,dual=classes.contains('dual')
+ // Choose the layout once, so a resize or a new book keeps the current split.
+ if(dual===inSplit)return
+ inSplit=dual
+ const compact=dual&&narrowReader.matches
+ classes.toggle('compactSplit',compact)
+ if(!dual){
   if(autoFolded)sidebarVisible(true)
   autoFolded=false
- }else if(!manualSide&&!document.body.classList.contains('collapsed')){
+ }else if(compact&&!classes.contains('collapsed')){
   sidebarVisible(false);autoFolded=true
  }
 }
-narrowReader.addEventListener('change',fitReadingSplit)
 function mode(which){
  const reuseRoom=which==='shelf'&&isShelf()&&!$('stacks').hidden&&
   !$('shelf').classList.contains('expanded')&&!scanTask&&!loaded
