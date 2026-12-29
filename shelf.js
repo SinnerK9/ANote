@@ -526,22 +526,29 @@ async function excerptFromPaper(review=false){
  if(!sheet)return
  await sheet.pending
  let layer=sheet.querySelector('.textLayer')
- if(!layer?.textContent.trim()&&loaded===doc&&!$('ocr').disabled)layer=await doc.flow.recognize(page)
- if(!layer||!layer.textContent.trim()||loaded!==doc)return
- reviewExcerpt(page,page,pdfExcerpt(layer),layer.dataset.engine||'native')
+ const stillHere=()=>loaded===doc&&readingPage===page&&sheet.isConnected&&!$('excerpt').open
+ if(!stillHere())return
+ if(!layer?.textContent.trim()){
+  if($('ocr').disabled)return
+  layer=await doc.flow.recognize(page)
+  if(!stillHere())return
+ }
+ const text=layer?.textContent.trim()?pdfExcerpt(layer):''
+ if(!text.trim())return reviewExcerpt(page,page,'','manual')
+ reviewExcerpt(page,page,text,layer.dataset.engine||'native')
 }
 function reviewExcerpt(page,endPage,text,engine){
  const doc=loaded,area=$('excerptText'),history=[],drafts=new Map()
  area.value=text
  area.scrollTop=0
  const sheet=$('paper').querySelector('[data-page="'+page+'"]')
- const names={windows:'Windows OCR',tesseract:'Tesseract',native:'PDF 原文'}
+ const names={windows:'Windows OCR',tesseract:'Tesseract',native:'PDF 原文',manual:'未识别到文字，请手动输入本页摘录'}
  function updateChoice(){
   $('excerptTitle').textContent='摘录第 '+pageRange(page,endPage)+(doc.pdf?' 页':' 节')
   $('ocrName').textContent=endPage>page?'已合并为一条引用，可在页缝处手动分段':names[engine]||'选中文字'
   $('extendExcerpt').hidden=!doc.pdf||endPage>=doc.count
   $('undoExtend').hidden=!history.length
-  $('retryOcr').hidden=!engine||endPage!==page
+  $('retryOcr').hidden=!engine||engine==='manual'||endPage!==page
   $('retryOcr').textContent=engine==='native'?'尝试本地识别':'改用 '+names[engine==='windows'?'tesseract':'windows']
  }
  function busy(value){
@@ -612,6 +619,7 @@ function reviewExcerpt(page,endPage,text,engine){
   $('excerpt').close();associate(text,page,endPage)
  }
  $('excerpt').showModal()
+ if(engine==='manual')area.focus()
 }
 $('graph').onclick=()=>{
  const box=lookup('笔记与资料 · 关联图')
