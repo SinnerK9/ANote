@@ -23,6 +23,11 @@ if(!$portable.WaitForExit(40000)){ $portable.Kill();throw "Portable restore time
 $result=Get-Content -Raw "$root/portable-test/result.txt"
 if($result -ne 'PASS portable'){throw $result}
 $result
+$again=Start-Process -FilePath "$root/portable-test/ANote.exe" -WorkingDirectory $portableRoot.FullName -WindowStyle Hidden -PassThru
+if(!$again.WaitForExit(40000)){ $again.Kill();throw "Manual restart timed out $root" }
+$result=Get-Content -Raw "$root/portable-test/result.txt"
+if($result -ne 'PASS manual restart'){throw $result}
+$result
 $mirror="$root/mirror/ANote-Backup"
 $log=Get-Content "$mirror/Study.json" -Raw -Encoding utf8 | ConvertFrom-Json
 if($log.schema -ne 1 -or !$log.projects.Count){throw 'Missing project backup'}

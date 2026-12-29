@@ -8,7 +8,7 @@ function obj(body){
  pdf+=offsets.length+' 0 obj\n'+body+'\nendobj\n'
 }
 obj('<< /Type /Catalog /Pages 2 0 R >>')
-obj('<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>')
+obj('<< /Type /Pages /Kids [3 0 R 6 0 R 8 0 R 10 0 R 15 0 R] /Count 5 >>')
 obj('<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 480 620] /Contents 5 0 R >>')
 obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
 const body='BT /F1 23 Tf 45 515 Td (ANote - The Art of Reading) Tj ET\nBT /F1 15 Tf 45 460 Td (A quiet space for books and ideas.) Tj ET\n'
@@ -26,7 +26,8 @@ const chinese=['与本雅明、巴尔特、桑塔格一起','阅读文字，记�
 const content=chinese.map((s,j)=>Array.from(s,(c,k)=>'BT /CN 20 Tf '+(35+k*21)+' '+[520,490,430][j]+' Td <'+c.charCodeAt(0).toString(16)+'> Tj ET\n').join('')).join('')
 obj('<< /Length '+content.length+' >>\nstream\n'+content+'endstream')
 obj('<< /Type /FontDescriptor /FontName /STSong-Light /Flags 6 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 700 /StemV 80 >>')
+obj('<< /Type /Page /Parent 2 0 R /Resources << >> /MediaBox [0 0 480 620] >>')
 const xref=pdf.length
-pdf+='xref\n0 15\n0000000000 65535 f \n'+offsets.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size 15 >>\nstartxref\n'+xref+'\n%%EOF'
+pdf+='xref\n0 16\n0000000000 65535 f \n'+offsets.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size 16 >>\nstartxref\n'+xref+'\n%%EOF'
 fs.writeFileSync(dir+'/The Art of Reading.pdf',pdf)
 

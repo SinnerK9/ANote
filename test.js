@@ -140,6 +140,19 @@
    return
   }
   assert(current,'no note '+$('status').textContent)
+  if(localStorage.restoreOwner&&localStorage.manualQuoteId){
+   await scanTask
+   const n=db.notes.find(x=>x.id===localStorage.manualQuoteId)
+   assert(n?.body.includes('空白页手动摘录'),'manual text after restart')
+   openNote(n)
+   const link=n.links.find(l=>l.quote==='空白页手动摘录')
+   assert(link?.page===5&&record(byId.get(link.id)).marks.includes(2),'manual page and bookmark persisted')
+   await scan(byId.get(link.id).sourceId)
+   for(let j=0;j<50&&!$('clips').querySelector('.origin[title*="第 5 页"]');j++)await wait(40)
+   await $('clips').querySelector('.origin[title*="第 5 页"]').onclick()
+   assert(readingPage===5&&active.id===link.id&&loaded?.pdf,'manual quote reopen')
+   return finish('PASS manual restart')
+  }
   if(current.title==='重启验证'){
    assert(db.notes.some(n=>n.kind==='question'&&n.stage==='已解决')&&db.notes.some(n=>n.kind==='daily'&&n.dayKey)&&db.notes.some(n=>n.kind==='idea'),'knowledge restore')
    assert(current.folders.length===0&&db.folders.length===0&&current.body.includes('中文正文'),'reload')
@@ -158,6 +171,33 @@
      assert(books.some(b=>b.id===current.links[0].id&&b.state==='pending'),'stable reference')
      assert(prefs.shelves[0].manual&&db.books[current.links[0].id].page===2&&db.trash.length,'portable metadata')
      assert((await request('history',{note:current.id})).length,'portable history')
+     const range=current.links.find(l=>l.page===1&&l.endPage===2)
+     const id=range.id
+     await scan(byId.get(id).sourceId)
+     const pdf=byId.get(id)
+     assert(pdf.state==='ok'&&!pdf.changed,'restored source refresh')
+     await readBook(pdf,2,true)
+     assert(readingPage===2&&loaded?.pdf,'restored PDF')
+     $('bookmark').click();$('lookupList').firstChild.click()
+     await turn(3)
+     $('bookmark').click()
+     const mark=Array.from($('lookupList').children).find(b=>b.textContent.startsWith('第 2 页'))
+     assert(mark,'page 2 bookmark')
+     mark.click()
+     for(let j=0;j<50&&readingPage!==2;j++)await wait(40)
+     assert(readingPage===2&&$('paper').querySelector('[data-page="2"] .textLayer').textContent.includes('Second'),'bookmark destination')
+     await $('clips').querySelector('.origin[title*="1–2"]').onclick()
+     assert(readingPage===1&&active.id===id,'restored excerpt destination')
+     await turn(5)
+     getSelection().removeAllRanges()
+     await $('quote').onclick()
+     assert($('excerpt').open&&$('ocrName').textContent.includes('手动输入')&&document.activeElement===$('excerptText'),'blank PDF manual fallback '+$('caption').textContent)
+     $('excerptText').value='空白页手动摘录'
+     $('excerptConfirm').click()
+     Array.from($('targets').children).find(b=>b.textContent.startsWith('当前')).click()
+     await wait(300)
+     assert(await flush(),'manual save')
+     localStorage.manualQuoteId=current.id
      return finish('PASS portable')
     }
     assert($('pomoMode').dataset.phase==='paused'&&$('pomoCard').offsetWidth,'timer restored')
@@ -772,7 +812,7 @@
    await wait(500)
   }
   const first=$('paper').querySelector('.sheet')
-  assert($('paper').querySelectorAll('.sheet').length===4,'continuous sheets')
+  assert($('paper').querySelectorAll('.sheet').length===5,'continuous sheets')
   await wheel(first.offsetHeight+16)
   assert(readingPage===2,'wheel '+readingPage+' / '+$('paper').scrollTop)
   const cursorPosition=()=>{
