@@ -20,7 +20,7 @@
 #studio #studioPanel button.danger:hover{filter:brightness(.88)}
 #studioPanel .fileSpine{border-left:4px solid var(--green);padding:10px 6px;background:var(--tint);color:var(--green)}
 #studioPanel[data-page=tabs] .suiteLine button:not(.primary){color:var(--green);font-size:13px}
-#studioPanel[data-page=roam]{padding-top:0;scroll-padding-top:84px}
+#studioPanel[data-page=roam]{scrollbar-gutter:stable;padding-top:0;scroll-padding-top:84px}
 .roamBar{position:sticky;z-index:3;top:0;background:var(--sheet);border-bottom:1px solid var(--line);padding:16px 0}
 #studioPanel .roamPaper{max-width:var(--lineWidth,720px);margin:36px auto;overflow-wrap:anywhere}
 .roamPaper small,.roamNotice,.roamPaper .quoteSource{color:var(--muted);font-size:13px}

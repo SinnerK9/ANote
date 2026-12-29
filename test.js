@@ -1308,9 +1308,11 @@
    for(let i=0;i<50&&!q('.katex');i++)await wait(25)
    assert(q('.roamText table')&&q('.roamText pre')&&q('.roamText blockquote')&&q('.katex')&&q('.folded'),'roam render '+q('.roamText').innerHTML.slice(0,310))
    await request('display',{roamShot:true,data:'roam'})
+   const longLeft=q('.roamText').getBoundingClientRect().left
    q('.roamExpand').click();$('studioPanel').scrollTop=160
    q('.roamLink').click()
    assert(q('.roamPaper h1').textContent===b.title,'follow')
+   assert(Math.abs(q('.roamText').getBoundingClientRect().left-longLeft)<1,'roam alignment')
    q('.roamLink').click();assert(q('.roamNotice').textContent,'missing')
    q('[title="后退"]').click()
    assert(!q('.folded')&&$('studioPanel').scrollTop===160&&q('.roamText').textContent.includes('末段'),'roam restore '+$('studioPanel').scrollTop)
