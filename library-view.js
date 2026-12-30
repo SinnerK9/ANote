@@ -69,6 +69,7 @@ for(const id of ['roomScheme','splitScheme']){
 function previewLook(value){
  draftLook={...value}
  $('motion').value=value.motion
+ if(document.documentElement.dataset.deskMotion!==value.motion)window.pageMotion&&stacks.settleBook()
  document.documentElement.dataset.deskMotion=value.motion
  window.pageMotion?.refreshLevel()
  const root=document.documentElement
@@ -152,10 +153,10 @@ for(const btn of shelfButtons){
   shelfTab=btn.dataset.list
   shelfButtons.forEach(x=>x.setAttribute('aria-pressed',x===btn))
   $('sortBooks').selectedIndex=shelfTab==='recent'?1:0
-  showBooks()
+  rearrangeBooks()
  }
 }
-$('sortBooks').onchange=()=>showBooks()
+$('sortBooks').onchange=()=>rearrangeBooks()
 
 // Only decode visible, modest-size files. Keep thumbnails in memory for this session.
 const thumbnails=new Map(),visibleBooks=new Set()
@@ -263,17 +264,26 @@ const motifs=[
  '<circle cx="53" cy="32" r="19"/><g fill="none" stroke="currentColor" stroke-width="2">'+Array.from({length:16},(_,i)=>'<path transform="translate(0 '+i*5+')" d="M-5 42Q60 86 102 40T185 19"/>').join('')+'</g>',
  '<path d="M0 110V28h40v82M80 110V4h40v106"/><path fill="currentColor" d="M40 110V12l40 28v70M120 110V22l40 31v57"/>'
 ]
-function renderVolume(card,open,b,state){
+function paintJacket(open,b,mini=false){
  const title=bookLabel(b)
  let hash=2166136261
  for(const c of title)hash=Math.imul(hash^c.codePointAt(0),16777619)>>>0
  hash=(hash^(hash>>>16))>>>0
  const [base,ink,accent]=jackets[hash%jackets.length]
  open.style.setProperty('--cover',base);open.style.color=ink
- open.setAttribute('aria-label','打开 '+title)
  open.innerHTML='<svg aria-hidden="true" viewBox="0 0 160 110" fill="'+accent+'">'+motifs[(hash>>>5)%motifs.length]+'</svg>'
- element(open,'span',title)
- observeCover(open,b)
+ if(mini){
+  const src=bookCover(b)||thumbnails.get([b.id,b.size,b.stamp].join('/'))
+  if(src)attachCover(open,src,'preview')
+ }else{
+  open.setAttribute('aria-label','打开 '+title)
+  element(open,'span',title)
+  observeCover(open,b)
+ }
+}
+function renderVolume(card,open,b,state){
+ const title=bookLabel(b)
+ paintJacket(open,b)
  const label=button(card,title,open.onclick,'volumeTitle');label.title=b.name
  const row=element(card,'div','','volumeInfo')
  element(row,'span',b.ext.toUpperCase())

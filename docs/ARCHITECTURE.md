@@ -31,6 +31,8 @@ index.html 先加载 roam.js、connections.js 再加载 studio.js，随后加载
 
 ## 藏书室单书动效与阅读
 
+视图选择、筛选和排序由 shelf.js 的 rearrangeBooks 在 showBooks 前后收集一页结果或已挂载书架的可见位置。stacks.js 的 onVisibleRows 等待虚拟架就绪，按架键与资料 ID 配对，同书多架跨视图放弃歧义路径。motion.js 的 flip 保留书架原始变换，depart 短暂复用已移除节点，层设为 inert。列表缩略图由 library-view.js 的 paintJacket 复用自定义封面、缩略图缓存或默认图样，不主动打开原件。
+
 motion.js 的 pageMotion 通过 tokens 和 refreshLevel 同步有效档位，transition 管理过渡，sharedCover、layoutRects 和 flip 处理封面与布局。stacks.js 核对当前书架和资料，由 openBinding、revealPaper 和 closeBinding 衔接翻盖与纸面。springStep 供独立实验使用。tests/motion-lab 不进入 index.html 或构建资源清单。取舍见 [ADR-003](decisions/ADR-003.md)。
 
 从今日返回书架时，app.js 经 shelf.js 的 showBooks 将复用请求传到 stacks.js。show 仍重新筛选、排序，仅当总览有效、架配置及逐书文件引用和展示字段一致时复用。显式刷新仍重建。同架重建按架键与资料 ID 保留待处理单击并恢复焦点。library-view.js 的 applyReadingTheme 在主题和强调色未变时跳过重复写入主题属性，避免重复触发桌面时钟同步。

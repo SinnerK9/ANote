@@ -44,8 +44,16 @@ body #shelf>header{border:none;background:transparent;height:62px;flex:none;gap:
 #sortBooks{border:none;padding:2px;margin:0}
 #results.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:26px clamp(18px,2.4vw,38px);padding:24px 8px 36px 4px;scrollbar-width:thin}
 .book{gap:0;container-type:inline-size}
-.book .cover{height:auto;width:100%;aspect-ratio: .72;padding:0;position:relative;border-radius:2px 4px 4px 2px;box-shadow:0 1px 2px #18251930,1px 5px 9px #1825191a;transition:transform .16s,box-shadow .16s}
-.book .cover:hover{filter:none;transform:translateY(-3px);box-shadow:0 2px 3px #18251930,1px 8px 14px #18251926}
+.book .cover{height:auto;width:100%;aspect-ratio: .72;padding:0;position:relative;border-radius:2px 4px 4px 2px;box-shadow:0 1px 2px #18251930,1px 5px 9px #1825191a;transition:none}
+.book .cover:hover{filter:none;box-shadow:0 2px 3px #18251930,1px 8px 14px #18251926}
+@media(prefers-reduced-motion:no-preference){
+ [data-desk-motion=full] .book .cover{transition:transform var(--motion-feedback),box-shadow var(--motion-feedback)}
+ [data-desk-motion=full] .book .cover:hover{transform:translateY(calc(-1 * var(--motion-lift))) scale(1.03)}
+}
+.miniJacket{display:block;position:relative;flex:none;width:22px;height:30px;overflow:hidden;background:var(--cover);border-radius:1px 3px 3px 1px;box-shadow:inset 2px 0 #0002,0 1px 2px #0002}
+.miniJacket svg,.miniJacket img{position:absolute;bottom:0;width:100%;left:0}
+.miniJacket img{height:100%;object-fit:contain;background:var(--chrome)}
+.fileRow button:first-of-type{flex:1}
 .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0002,transparent 2%,#fff2 3%,#0002 4%,transparent 6%);box-shadow:inset 0 0 0 1px #0001}
 .cover svg{position:absolute;width:100%;bottom:0}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f2f2ed}

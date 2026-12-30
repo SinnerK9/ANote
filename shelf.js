@@ -152,7 +152,140 @@ function filtered(ignoreQuery=false){
  const words=ignoreQuery?[]:bookQuery().toLowerCase().trim().split(/\s+/)
  return books.filter(b=>(!$('rootFilter').value||b.root===$('rootFilter').value)&&contains(db.books[b.id]||{folders:[]},category)&&stacks.matches(b,words))
 }
-function showBooks(page=0,reuseRoom=false){
+// Gather only mounted racks or one results page. Never match by title or path.
+function bookRects(racks,cross){
+ const box=$('results'),area=(racks?$('stacks'):box).getBoundingClientRect()
+ const items=racks?stacks.visibleVolumes():Array.from(box.children).filter(card=>card.dataset.layoutKey).map(card=>({
+  node:cross?card.querySelector('.cover,.miniJacket'):card,id:card.dataset.layoutKey,card
+ }))
+ const rects=new Map(),clips=new Map()
+ for(const item of items){
+  const {node,id,rack,clip}=item,r=node.getBoundingClientRect()
+  if(!r.width||!r.height||r.bottom<=area.top||r.top>=area.bottom||r.right<=area.left||r.left>=area.right)continue
+  if(clip){
+   if(!clips.has(clip))clips.set(clip,clip.getBoundingClientRect())
+   const bounds=clips.get(clip)
+   if(r.right<=bounds.left||r.left>=bounds.right)continue
+  }
+  const key=racks&&!cross?JSON.stringify([rack,id]):id
+  if(rects.has(key)){
+   // Keep both visible targets, but never share their movement key.
+   if(rects.get(key))rects.set(Symbol(),rects.get(key))
+   rects.set(key,null)
+   rects.set(Symbol(),{...item,r})
+  }else rects.set(key,{...item,r})
+ }
+ return rects
+}
+let layoutScroll=0,layoutAnchor,layoutGeneration=0
+function cancelBookLayout(){
+ layoutGeneration++
+ window.pageMotion?.cancelScene($('shelf'))
+}
+window.addEventListener('resize',cancelBookLayout)
+$('shelf').addEventListener('pointerdown',cancelBookLayout,true)
+$('results').addEventListener('scroll',e=>{if(e.target.scrollTop!==layoutScroll)cancelBookLayout()})
+// Keep the sorted page source only while results are shown. Measure at most one row plus one card.
+let resultOrder
+function rackProjection(box){
+ const first=box.firstElementChild,face=first?.querySelector('.cover,.miniJacket')
+ if(!face||!resultOrder)return
+ const order=resultOrder,page=bookPage,area=box.getBoundingClientRect()
+ const r=face.getBoundingClientRect(),grid=box.classList.contains('grid')
+ const columns=grid?getComputedStyle(box).gridTemplateColumns.split(' ').length:1
+ const base=first.getBoundingClientRect()
+ const dx=columns>1&&box.children[1]?box.children[1].getBoundingClientRect().left-base.left:0
+ const dy=box.children[columns]?box.children[columns].getBoundingClientRect().top-base.top:first.offsetHeight
+ const rows=Math.ceil(60/columns)
+ return after=>{
+  const ranks=new Map()
+  for(const item of after.values())if(item)ranks.set(item.id,-1)
+  order.forEach((file,i)=>{if(ranks.has(file.id))ranks.set(file.id,i)})
+  return id=>{
+   const i=ranks.get(id)
+   if(!(i>=0))return
+   const row=(Math.floor(i/60)-page)*rows+Math.floor(i%60/columns)
+   const left=r.left+(i%60%columns)*dx
+   const y=r.top+row*dy+r.height/2
+   // Compress distant rows outside the viewport without reversing their direction.
+   const edge=Math.max(area.top,Math.min(area.bottom,y)),limit=area.height*.22
+   const top=edge+limit*Math.tanh((y-edge)/limit)-r.height/2
+   return {left,top,width:r.width,height:r.height}
+  }
+ }
+}
+function rearrangeBooks(switchView=false){
+ const box=$('results'),from=box.hidden,to=$('kind').selectedIndex===3
+ const cross=switchView&&(from||to||box.classList.contains('grid')!==($('kind').selectedIndex===0))
+ if(!isShelf()||!window.pageMotion)return showBooks()
+ const {level,feedback,space,lift}=pageMotion.tokens()
+ const before=(switchView||level!=='off'&&!document.hidden)?bookRects(from,cross):new Map()
+ const candidates=[...before.values()].filter(Boolean)
+ const anchor=switchView?(from?candidates.find(x=>x.node.hasAttribute('aria-current'))||candidates[0]:
+  before.get(layoutAnchor)||candidates[0]):null
+ const start=performance.now()
+ const projection=cross&&to&&level==='full'&&before.size?rackProjection(box):null
+ showBooks(switchView&&!from?bookPage:0,false,anchor?.id)
+ if(!to&&anchor){
+  const target=Array.from(box.children).find(n=>n.dataset.layoutKey===anchor.id)
+  if(target)box.scrollTop+=target.getBoundingClientRect().top-anchor.r.top
+ }
+ layoutScroll=box.scrollTop
+ if(document.hidden||level==='off'||!before.size)return
+ const generation=layoutGeneration
+ const play=()=>{
+  if(generation!==layoutGeneration||document.hidden||!isShelf()||box.hidden!==to||motionLevel()!==level||performance.now()-start>350)return
+  const after=bookRects(to,cross),scene=$('shelf')
+  const simple=before.size+after.size>96
+  const tracks=new Set()
+  if(cross&&to&&!simple&&level==='full'){
+   const origin=projection?.(after)
+   for(const [key,item] of after){
+    if(!item)continue
+    tracks.add(item.clip)
+    if(before.get(key)){
+     item.rackFlight=true
+     continue
+    }
+    const r=origin?.(item.id)
+    if(r){item.rackFlight=true;before.set(key,{r})}
+   }
+  }
+  pageMotion.flip(scene,simple?new Map():before,simple?feedback:space,null,after)
+  // Keep the room boundary, but let a book cross its own shelf edge during flight.
+  for(const track of tracks)pageMotion.transition(scene,track,'rackClip',
+   {clipPath:'inset(-150vh -5px)'},{clipPath:'inset(-150vh -5px)'},{duration:space})
+  if(simple)return
+  if(cross&&!to&&level==='full'){
+   for(const item of after.values())if(item&&before.get(item.id)){
+    for(const child of item.card.children)if(child!==item.node)
+     pageMotion.transition(scene,child,'label',{opacity:0},{opacity:1},{duration:feedback,delay:space*.4})
+   }
+  }
+  // Reuse detached DOM for exits. No duplicate cover decoding or live controls.
+  if(!switchView){
+   for(const [key,item] of before){
+    if(!item||after.has(key)||item.node.isConnected)continue
+    const {node,r}=item,layer=document.createElement('div')
+    layer.inert=true;layer.setAttribute('aria-hidden','true')
+    Object.assign(layer.style,{position:'fixed',pointerEvents:'none',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+    if(from){
+     node.style.transform='none'
+     node.style.height='100%'
+    }
+    layer.append(node)
+    const parent=from?$('stacks').shadowRoot:scene
+    parent.append(layer)
+    pageMotion.depart(scene,layer,-lift)
+   }
+  }
+ }
+ if(to)stacks.onVisibleRows(play)
+ else play()
+}
+function showBooks(page=0,reuseRoom=false,anchorId){
+ cancelBookLayout()
+ layoutAnchor=anchorId
  const box=$('results'),view=$('kind').selectedIndex
  const libraryView=view===3
  $('stacks').hidden=!libraryView
@@ -162,9 +295,14 @@ function showBooks(page=0,reuseRoom=false){
  $('libraryTitle').textContent=libraryView?'藏书室':'资料库'
  visibleBooks.clear()
  coverObserver.disconnect()
- if(libraryView){box.replaceChildren();stacks.show(shelfSelection(filtered(true)),reuseRoom);return}
+ if(libraryView){resultOrder=null;box.replaceChildren();stacks.show(shelfSelection(filtered(true)),reuseRoom,anchorId);return}
  stacks.leave()
  const all=shelfSelection(filtered())
+ resultOrder=all
+ if(anchorId){
+  const index=all.findIndex(b=>b.id===anchorId)
+  if(index>=0)page=Math.floor(index/60)
+ }
  const pages=Math.ceil(all.length/60)
  bookPage=Math.max(0,Math.min(page,pages-1))
  box.replaceChildren();box.scrollTop=0;box.className=view===0&&all.length?'grid':''
@@ -176,6 +314,12 @@ function showBooks(page=0,reuseRoom=false){
  }
  for(const b of all.slice(bookPage*60,bookPage*60+60)){
   const card=element(box,'div','',view===0?'book':'fileRow')
+  card.dataset.layoutKey=b.id
+  if(view!==0){
+   const mini=element(card,'span','','miniJacket')
+   mini.setAttribute('aria-hidden','true')
+   paintJacket(mini,b,true)
+  }
   const open=button(card,view===0?'':view===1?b.relative:b.name,()=>readBook(b),view===0?'cover':'')
   open.title=b.root+'\\'+b.relative
   if(view===2)open.textContent=bookLabel(b)
@@ -197,13 +341,13 @@ function showBooks(page=0,reuseRoom=false){
  if(pages>1)button(pager,'下一页',()=>showBooks(bookPage+1)).disabled=bookPage+1>=pages
 }
 function bookQuery(){return $('bookScope').value==='text'?'':$('findBook').value}
-$('findBook').oninput=()=>{if($('bookScope').value==='title')showBooks()}
+$('findBook').oninput=()=>{if($('bookScope').value==='title')rearrangeBooks()}
 $('bookScope').onchange=()=>{
  const text=$('bookScope').value==='text'
  $('findBook').placeholder=text?'输入关键词，回车检索':'书架、书名或作者'
  $('full').title=text?'全文检索':'搜索书目'
  $('full').setAttribute('aria-label',$('full').title)
- showBooks();$('findBook').focus()
+ rearrangeBooks();$('findBook').focus()
 }
 $('findBook').onkeydown=e=>{
  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('full').click()}
@@ -215,7 +359,8 @@ $('libraryMore').onclick=e=>contextMenu(e,[
  ['appearance','书架外观',stacks.styleMenu()],
  ['menu','浏览书架时固定分类栏',()=>stacks.pinSidebar(),stacks.pinned()]
 ])
-$('rootFilter').onchange=$('kind').onchange=()=>showBooks()
+$('rootFilter').onchange=()=>rearrangeBooks()
+$('kind').onchange=()=>rearrangeBooks(true)
 
 function plain(doc){
  doc.querySelectorAll('script,style,noscript,head').forEach(x=>x.remove())
@@ -647,7 +792,7 @@ $('graph').onclick=()=>{
  right.forEach((id,i)=>node(460,i,byId.get(id).name,()=>readBook(byId.get(id))))
  element(box,'small','左侧为笔记，右侧为资料。点击名称打开。显示当前范围的前 80 条关联。')
 }
-$('full').onclick=()=>$('bookScope').value==='text'?searchBooks($('findBook').value):showBooks()
+$('full').onclick=()=>$('bookScope').value==='text'?searchBooks($('findBook').value):rearrangeBooks()
 async function searchBooks(text,global=false){
  const q=text.trim().toLowerCase()
  if(!q){$('findBook').focus();return alert('请先在书库搜索框内输入关键词。')}

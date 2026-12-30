@@ -82,35 +82,45 @@ window.pageMotion=(()=>{
   }
   return rects
  }
- function flip(container,before,duration,path){
+ function flip(container,before,duration,path,measured){
   // The caller already applied the new layout. Remove only this batch's old offsets.
   clear(container)
-  const after=layoutRects(container),effects=[]
+  const after=measured||layoutRects(container),effects=[]
   const {level,easing,space}=tokens()
   for(const [key,item] of after){
    if(!item)continue
    const {node,r}=item,first=before.get(key)?.r
-   let frames,ms=duration
+   let frames,ms=duration,curve=easing
    if(!first||level==='soft'){
-    frames=[{opacity:0},{opacity:1}]
+    frames=[{opacity:0},{opacity:Number(node.style.opacity||1)}]
     ms=Math.min(duration,space,160)
    }else{
     const x=first.left-r.left+(first.width-r.width)/2
     const y=first.top-r.top+(first.height-r.height)/2
     const sx=first.width/r.width,sy=first.height/r.height
+    if(item.rackFlight){
+     // Spread long flights over more of the same 480 ms, keeping a common landing.
+     const distance=Math.min(1,Math.hypot(x,y)/Math.max(1,innerHeight))
+     curve='cubic-bezier(.24,'+(.62-.32*distance)+',.22,1)'
+    }
     if(!x&&!y&&sx===1&&sy===1)continue
     const lift=path?.(node,first,r)||0
     const steps=lift?12:1
     frames=Array.from({length:steps+1},(_,i)=>{
      const t=i/steps,u=1-t
      const dy=y*u-lift*Math.sin(t*Math.PI)
-     return {transform:'translate('+x*u+'px,'+dy+'px) scale('+(1+(sx-1)*u)+','+(1+(sy-1)*u)+')'}
+     const base=item.base||''
+     return {transform:'translate('+x*u+'px,'+dy+'px) '+base+' scale('+(1+(sx-1)*u)+','+(1+(sy-1)*u)+')'}
     })
    }
-   const job=animate(container,node,'layout',frames,{duration:ms,easing,fill:'backwards'})
+   const job=animate(container,node,'layout',frames,{duration:ms,easing:curve,fill:'backwards'})
    if(job)effects.push(job.fx)
   }
   return effects
+ }
+ function depart(scene,layer,lift){
+  animate(scene,layer,'exit',[{opacity:.8,translate:'0 0'},{opacity:0,translate:'0 '+lift+'px'}],
+   {duration:tokens().feedback,easing:ease},layer)
  }
  // The caller supplies a decorative cover in the current layer, never live content.
  function sharedCover(proxy,from,to,duration,release){
@@ -395,5 +405,5 @@ window.pageMotion=(()=>{
  publishTokens()
  reduceMotion.addEventListener('change',refreshLevel)
  document.addEventListener('visibilitychange',reset)
- return {sync,reset,revealPaper,openBinding,closeBinding,tokens,refreshLevel,transition,springStep,sharedCover,layoutRects,flip}
+ return {sync,reset,revealPaper,openBinding,closeBinding,tokens,refreshLevel,transition,springStep,sharedCover,layoutRects,flip,depart,cancelScene:clear}
 })()

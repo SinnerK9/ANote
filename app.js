@@ -100,7 +100,7 @@ function choose(f){
  const all=matches()
  openNote(all.includes(current)?current:all[0])
 }
-function render(reuseRoom=false){
+function render(reuseRoom=false,filterShelf=false){
  window.connections?.invalidate()
  renderTree()
  $('tags').replaceChildren()
@@ -116,7 +116,10 @@ function render(reuseRoom=false){
  window.connections?.mentions()
  window.deskTabs?.sync()
  window.refreshWriting?.()
- if(isShelf())showBooks(0,reuseRoom===true)
+ if(isShelf()){
+  if(filterShelf)rearrangeBooks()
+  else showBooks(0,reuseRoom===true)
+ }
 }
 function matches(){
  const q=$('search').value.trim().toLowerCase()

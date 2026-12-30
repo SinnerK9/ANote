@@ -168,30 +168,33 @@ function front(b){
 }
 function volume(b,i){
  let a=btn('',null,'volume'),s=el('div','sp'),c=front(b),col=(b.n+Math.floor(b.n/14)*3+b.row*3)%tones.length
+ a.classList.toggle('manuscript',['DOC','DOCX','TXT','MD','RTF'].includes(b.fmt))
  a.setAttribute('aria-label',meta(b));a.dataset.book=b.name;a.addEventListener('pointerenter',()=>showHint(a,b));a.addEventListener('pointerleave',hideHint);a.style.setProperty('--bg',tones[col]);a.style.setProperty('--foil',[0,3,5,9,12].includes(col)?'#39220d':'#f5d28a')
  s.append(el('i','',['◇','❧','✧'][i%3]),el('b','',b.name),ico(['leaf','star','bud','fern','bloom'][(i*7+b.row)%5]),el('small','',b.fmt),el('em'))
  c.style.containerType='inline-size';let hinge=el('div','hinge');hinge.append(s,c);a.append(hinge);return a
 }
+let lifted
+function settleBook(){
+ if(!lifted)return
+ lifted.classList.remove('lifted')
+ lifted.style.removeProperty('--tilt')
+ lifted.style.removeProperty('--glint')
+ lifted=null
+}
+window.addEventListener('blur',settleBook)
+reduceMotion.addEventListener('change',settleBook)
 class Rack{
  constructor(track,sh,list,big=false,initial){
   this.track=track;this.sh=sh;this.list=list;this.big=big;this.nodes=new Map();this.current=-1
   this.pos=this.goal=Math.max(0,list.indexOf(initial||sh.books[sh.index]));this.measure()
   track.onpointerdown=e=>{
+   settleBook()
    if(e.button)return
    clearTimeout(tapTimer);this.drag={x:e.clientX,p:this.pos,id:e.pointerId};this.moved=false;e.target.setPointerCapture(e.pointerId)
   }
   track.onpointermove=e=>{
    let d=this.drag
-   if(!d||d.id!==e.pointerId){
-    if(big&&motionLevel()==='full'){
-     const a=this.nodes.get(this.current)
-     if(a){
-      const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
-      a.firstChild.lastChild.style.rotate=Math.abs(x)<.5&&Math.abs(y)<.5?'1 0 0 '+(-y*9)+'deg':''
-     }
-    }
-    return
-   }
+   if(!d||d.id!==e.pointerId)return
    if(!this.moved&&Math.abs(e.clientX-d.x)<5)return
    this.moved=true;track.setPointerCapture(e.pointerId);this.seek(d.p-(e.clientX-d.x)/this.w)
   }
@@ -221,6 +224,7 @@ class Rack{
   if(focused)this.nodes.get(this.current)?.focus({preventScroll:true})
  }
  seek(x){
+  settleBook()
   if(this.big)stopFlight()
   this.goal=clamp(x,0,this.list.length-1)
   if(this.frame)return
@@ -269,9 +273,17 @@ class Rack{
     if(thick<43||height<212)a.querySelector('.sp small').remove()
     a.style.fontSize=clamp(Math.min(w*.30,height*.064),10,17)+'px'
     spineFit(a,b,height,thick)
-    a.onpointerenter=()=>{if(!this.drag&&i!==this.current&&motionLevel()==='full')a.style.translate='0 -4%'}
-    a.onpointerleave=()=>{a.style.translate='';a.firstChild.lastChild.style.rotate=''}
-    a.style.transition='translate .18s ease'
+    a.onpointerenter=a.onpointermove=e=>{
+     if(this.drag||this.frame||e.buttons||e.pointerType==='touch'||motionLevel()!=='full')return
+     if(lifted!==a){settleBook();lifted=a;a.classList.add('lifted')}
+     if(i!==this.current)return
+     const r=a.getBoundingClientRect()
+     if(!r.width||!r.height)return
+     const x=clamp((e.clientX-r.left)/r.width-.5,-.5,.5),y=clamp((e.clientY-r.top)/r.height-.5,-.5,.5)
+     a.style.setProperty('--tilt',[-y,x,0,Math.hypot(x,y)*10+'deg'].join(' '))
+     a.style.setProperty('--glint',50+x*80+'%')
+    }
+    a.onpointerleave=a.onpointercancel=()=>{if(lifted===a)settleBook()}
    }
    const r=i-p,f=Math.max(0,1-Math.abs(r)),o=f*f*(3-2*f),angle=o*Math.PI/2
    const space=Math.abs(r)<1?(r+Math.sin(Math.PI*r)/Math.PI)/2:Math.sign(r)/2
@@ -283,7 +295,6 @@ class Rack{
    else if(a.style.opacity)a.style.removeProperty('opacity')
    a.style.zIndex=100-Math.floor(Math.abs(r)*2);a.firstChild.firstChild.style.setProperty('--shade',o*.55);a.firstChild.lastChild.style.setProperty('--shade',(1-o)*.5)
    a.toggleAttribute('aria-current',i===at)
-   if(i===at)a.style.translate=''
   }
   if(this.current!==at){
    hideHint()
@@ -327,7 +338,7 @@ function sameRow(a,b){
    book.author===next.author&&book.spine===next.spine&&book.source===next.source
  })
 }
-function show(all,reuseRoom=false){
+function show(all,reuseRoom=false,anchorId){
  const prior=reuseRoom&&roomCurrent&&!focusView?shelves:null
  const words=bookQuery().toLowerCase().trim().split(/\s+/)
  const groups=new Map(),explicit=new Map()
@@ -379,6 +390,20 @@ function show(all,reuseRoom=false){
  }
  leave()
  render()
+ if(anchorId){
+  let found
+  for(const sh of shelves){
+   const index=sh.books.findIndex(b=>b.file.id===anchorId)
+   if(index<0)continue
+   if(found){found=null;break}
+   found={sh,index}
+  }
+  if(found){
+   found.sh.index=found.index
+   const track=roomTracks.get(found.sh)
+   room.scrollTop+=track.getBoundingClientRect().top-room.getBoundingClientRect().top-48
+  }
+ }
  roomCurrent=true
 }
 function progress(b){
@@ -453,6 +478,21 @@ function caption(v){
  cap.replaceChildren(wrap);animate(wrap,[{transform:'translateY(40%)'},{transform:'none'}],280)
 }
 const visible=new Map()
+let afterRows
+room.addEventListener('wheel',cancelBookLayout,{passive:true})
+function onVisibleRows(callback){
+ if(focusView||!room.querySelector('.track'))callback()
+ else afterRows=callback
+}
+function visibleVolumes(){
+ const items=[]
+ for(const rack of focusView?[focusView]:visible.values()){
+  for(const [i,node] of rack.nodes){
+   items.push({node,id:rack.list[i].file.id,rack:rack.sh.key,clip:rack.track,base:node.style.transform})
+  }
+ }
+ return items
+}
 function clearTrack(t){
  for(const c of t.querySelectorAll('.cv'))releaseCover(c)
  t.replaceChildren()
@@ -464,6 +504,11 @@ const rows=new IntersectionObserver(entries=>{
    const v=visible.get(t)
    if(v){cancelAnimationFrame(v.frame);clearTimeout(v.snap);visible.delete(t);clearTrack(t);t.onpointerdown=t.onpointermove=t.onpointerup=t.onpointercancel=t.onwheel=null}
   }else if(!visible.has(t)&&t.clientWidth)visible.set(t,new Rack(t,t.sh,t.sh.books))
+ }
+ if(afterRows&&visible.size){
+  const callback=afterRows
+  afterRows=null
+  callback()
  }
 },{root:room,rootMargin:'160px'})
 function render(){
@@ -494,6 +539,9 @@ function reset(){
  category='';q.value='';get('rootFilter').value='';shelfButtons[0].click();renderTree();room.scrollTop=0
 }
 function openShelf(sh,list=sh.books,b,motion=true,keepTap=false){
+ afterRows=null
+ settleBook()
+ cancelBookLayout()
  dismissDetail()
  if(!focusView){
   scrollY0=room.scrollTop
@@ -511,6 +559,8 @@ function openShelf(sh,list=sh.books,b,motion=true,keepTap=false){
  if(motion)animate(t,[{transform:'translateY(9%) scale(.74)'},{transform:'none'}],480)
 }
 function leave(){
+ afterRows=null
+ settleBook()
  window.pageMotion?.closeBinding()
  dismissDetail()
  clearTimeout(tapTimer);hideHint()
@@ -630,6 +680,7 @@ detail.addEventListener('scroll',stopFlight)
 stage.addEventListener('scroll',stopFlight)
 window.addEventListener('resize',stopFlight)
 function info(){
+ settleBook()
  clearTimeout(tapTimer)
  const v=focusView,source=v?.nodes.get(v.current)
  if(!source||detail.open)return
@@ -840,5 +891,5 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
  if(e.key==='Enter'&&e.target===document.body)info()
 },true)
-return {show,leave,create,matches,pinSidebar,pinned,styleMenu}
+return {show,leave,create,matches,pinSidebar,pinned,styleMenu,settleBook,visibleVolumes,onVisibleRows}
 })()

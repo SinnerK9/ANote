@@ -135,7 +135,7 @@ function renderTree(){
   for(const f of ancestors)totals.set(f,(totals.get(f)||0)+1)
  }
  for(const f of ['',null]){
-  const a=button($('filters'),'',()=>{category=f;$('search').value='';render()},'filter'+(category===f?' active':''))
+  const a=button($('filters'),'',()=>{category=f;$('search').value='';render(false,shelf)},'filter'+(category===f?' active':''))
   a.append(icon(f===null?'file':'all'))
   element(a,'span',f===null?(shelf?'未添加分类':'未分类'):shelf?'全部资料':'全部笔记')
   if(shelf)a.title=f===null?'未添加手动分类的资料，也可以在书架上':'所有已导入的资料，右侧可继续筛选'
@@ -170,7 +170,7 @@ function renderTree(){
     const a=button(row,'',()=>{
      if(!shelf&&category===f&&!collapsed.has(f))collapsed.add(f)
      else collapsed.delete(f)
-     category=f;render()
+     category=f;render(false,shelf)
     },'folderLabel')
     a.title=shelf?'手动分类 · '+f+'（含子分类，与文件夹书架独立）':f
     a.append(icon('notesMode'))

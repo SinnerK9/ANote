@@ -711,6 +711,86 @@
   db.books[sampleBook.id]={name:sampleBook.name,displayTitle:'Database Systems 7',author:'Lin Yu',subtitle:'Design, implementation and management',folders:[],marks:[],page:48,total:218}
   $('kind').selectedIndex=3;showBooks();await wait(1650)
   assert(stacksUI.querySelectorAll('.row').length===313&&stacksUI.querySelectorAll('.volume').length<200,'lazy stacks')
+  {
+   const cover=ui('.row .volume[aria-current]'),r=cover.getBoundingClientRect()
+   const move=()=>cover.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:r.left+r.width*.75,clientY:r.top+r.height*.75}))
+   const look=draftLook
+   try{
+    for(const motion of ['full','soft','off']){
+     previewLook({...look,motion});move()
+     assert(cover.classList.contains('lifted')===(motionLevel()==='full'),'rack hover '+motion)
+     if(motionLevel()==='full')assert(cover.style.getPropertyValue('--tilt').endsWith('deg'),'rack tilt')
+    }
+    assert(!cover.style.getPropertyValue('--tilt'),'rack hover reset')
+   }finally{previewLook(look)}
+   const first=bookRects(true,true)
+   const current=stacks.visibleVolumes().find(x=>x.node===cover)
+   assert(first.get(current.id)?.node===cover,'rack layout identity')
+   $('kind').selectedIndex=2;$('kind').onchange()
+   assert(Array.from($('results').children).some(x=>x.dataset.layoutKey===current.id&&x.querySelector('.miniJacket')),'rack to list anchor')
+   $('kind').selectedIndex=3;$('kind').onchange()
+   await wait(650)
+   assert(stacks.visibleVolumes().some(x=>x.id===current.id&&x.node.hasAttribute('aria-current')),'list to rack anchor')
+   assert(stacksUI.querySelectorAll('.volume').length<200,'switch retains lazy racks')
+   prefs.shelves.unshift({root:source,relative:'duplicate',manual:true,exceptions:[current.id],title:'重复收录'})
+   showBooks();await wait(300)
+   assert(bookRects(true,true).get(current.id)===null,'ambiguous rack origin')
+   assert([...bookRects(true,false).values()].filter(item=>item?.id===current.id).length===2,'distinct rack origins')
+   prefs.shelves.shift();showBooks();await wait(350)
+   const switchTo=i=>{$('kind').selectedIndex=i;$('kind').onchange()}
+   const originalWidth=innerWidth
+   try{
+    previewLook({...look,motion:'full'})
+    for(const view of [0,1,2]){
+     switchTo(view);await wait(550)
+     const sourceRects=bookRects(false,true)
+     const project=rackProjection($('results'))
+     let mounted=[]
+     const flip=pageMotion.flip
+     pageMotion.flip=(...args)=>{
+      mounted=[...args[4].values()].filter(Boolean)
+      return flip(...args)
+     }
+     try{
+      switchTo(3)
+      for(let n=0;n<20&&!stacks.visibleVolumes().length;n++)await wait(15)
+     }finally{pageMotion.flip=flip}
+     if(document.hidden||motionLevel()==='off')mounted=stacks.visibleVolumes()
+     assert(mounted.length>1,'mounted rack '+view)
+     if(!document.hidden&&motionLevel()==='full'){
+      const effects=mounted.map(({node})=>node.getAnimations().find(f=>f.effect.getKeyframes()[0].transform))
+      assert(effects.every(f=>f?.effect.getTiming().duration===480),'rack duration '+view)
+      const origin=project(mounted)
+      for(const [id,{r}] of sourceRects){
+       const projected=origin(id)
+       if(projected&&r.top>150&&r.bottom<innerHeight-100)
+        assert(Math.abs(projected.left-r.left)<2&&Math.abs(projected.top-r.top)<4,'layout projection '+view)
+      }
+      assert(mounted[0].clip.getAnimations().length,'rack clip released')
+      assert(new Set(effects.map(f=>f.startTime)).size===1,'rack unified start '+view)
+      assert(mounted.some(x=>!sourceRects.get(x.id)),'off-page books covered '+view)
+     }
+     const hit=ui('.row .volume[aria-current]'),name=hit.dataset.book
+     hit.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true,button:0}))
+     hit.click()
+     assert(ui('#stage [aria-current]').dataset.book===name,'interrupt selects expected book')
+     ui('#back').click();await wait(100)
+    }
+    for(let n=0;n<4;n++){
+     for(const view of [0,2,3,1,3])switchTo(view)
+     for(const term of ['Network','no-such-book','']){
+      $('findBook').value=term;$('findBook').oninput()
+     }
+    }
+    switchTo(1);switchTo(3)
+    sidebarVisible(false)
+    await request('testWidth',{width:920});await wait(300)
+    sidebarVisible(true)
+    await request('testWidth',{width:originalWidth});await wait(600)
+    assert(!ui('[inert]')&&!$('shelf').querySelector('[inert]')&&ui('.row [aria-current]'),'stress cleanup')
+    assert(stacks.visibleVolumes().every(x=>!x.node.getAnimations().length),'stress settled')
+   }finally{previewLook(look)}
+  }
   await request('display',{stacks:true,data:'stacks'})
   ui('.row button').click();ui('#next').click();await wait(820)
   assert(ui('#number').textContent==='12 / 32','rack motion '+ui('#number').textContent)
@@ -775,6 +855,53 @@
   assert($('results').childElementCount===60,'10k pagination')
   showBooks(166)
   assert($('results').childElementCount===40,'last page')
+  {
+   const box=$('results'),edge=box.getBoundingClientRect().top
+   const [first,previous]=[resultOrder[0],resultOrder[9959]]
+   const origin=rackProjection(box)([first,previous])
+   assert(origin(first.id).top<edge&&origin(first.id).top<=origin(previous.id).top,'previous pages extend upward')
+   assert(origin(first.id).top>edge-innerHeight,'distant origin bounded')
+  }
+  {
+   const look=draftLook,box=$('results'),key=box.firstChild.dataset.layoutKey
+   try{
+    for(const motion of ['full','soft','off']){
+     previewLook({...look,motion})
+     $('kind').selectedIndex=1;$('kind').onchange()
+     assert(box.childElementCount===40&&box.firstChild.dataset.layoutKey===key,'last page retained '+motion)
+     const fx=box.querySelector('.miniJacket').getAnimations()
+     if(!document.hidden&&motionLevel()!=='off'){
+      assert(fx.length===1,'visible layout effect '+motion)
+      assert(('transform' in fx[0].effect.getKeyframes()[0])===(motionLevel()==='full'),'layout motion level '+motion)
+     }else assert(!fx.length,'direct layout')
+     $('kind').selectedIndex=0;$('kind').onchange()
+     assert(fx.every(x=>x.playState==='idle'),'switch interrupts old effects')
+    }
+   }finally{previewLook(look)}
+   $('sortBooks').selectedIndex=2;$('sortBooks').onchange()
+   assert(box.childElementCount===60,'sort repaginates')
+   $('sortBooks').selectedIndex=0;$('sortBooks').onchange()
+   $('findBook').value='no-such-phase-two-book';$('findBook').oninput()
+   assert(box.querySelector('.welcome')&&!box.querySelector('[data-layout-key]'),'empty filtered layout')
+   $('findBook').value='';$('findBook').oninput()
+   assert(!$('shelf').querySelector('[inert]'),'filter interruption removes exits')
+   const all=books
+   for(const count of [12,100,1000]){
+    books=all.slice(0,count)
+    const second=books[1],saved=db.books[second.id]
+    db.books[second.id]={folders:[],lastRead:Date.now()}
+    showBooks()
+    const first=box.firstChild.dataset.layoutKey
+    $('sortBooks').selectedIndex=1;$('sortBooks').onchange()
+    assert(first!==second.id&&box.firstChild.dataset.layoutKey===second.id,'recent moves second '+count)
+    if(!document.hidden&&motionLevel()==='full')
+     assert(box.firstChild.getAnimations().some(f=>f.effect.getKeyframes()[0].transform),'sort FLIP '+count)
+    $('sortBooks').selectedIndex=0;$('sortBooks').onchange()
+    if(saved)db.books[second.id]=saved
+    else delete db.books[second.id]
+   }
+   books=all
+  }
   $('findBook').value='模拟资料9999';showBooks()
   assert($('results').childElementCount===1,'10k filter')
   $('findBook').value='';books=originals;render()
