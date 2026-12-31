@@ -52,6 +52,29 @@
 .roamExpand{display:block;margin:16px auto;color:var(--green);background:var(--tint)}
 #studio .roamPaper .suiteLine button{max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--green)}
 .roamPaper>.suiteLine{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+.roamTrail:not([hidden]){position:relative;display:flex;align-items:center;overflow-x:auto;scrollbar-width:thin;gap:4px;padding:12px 0}
+.roamTrail button{flex:none;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.roamTrail button+button:before{content:"›";margin-right:12px;color:var(--muted)}
+.roamTrail [aria-current],.roamBar [aria-pressed=true]{background:var(--tint);color:var(--green)}
+.roamScene.spatial{display:grid;grid-template-columns:minmax(128px,1fr) minmax(0,3.8fr) minmax(128px,1fr);align-items:start;gap:clamp(12px,2cqw,28px)}
+#studioPanel .spatial .roamPaper{grid-column:2;grid-row:1;margin:0 auto 32px;width:100%;min-width:0;min-height:42vh;padding:clamp(18px,3cqw,40px);background:var(--sheet);border:1px solid var(--line);border-radius:5px;box-shadow:0 4px 18px #201b1110,0 4px var(--chrome)}
+.roamSide{min-width:0;display:grid;gap:22px;padding-top:48px;grid-row:1}
+.roamSide.left{grid-column:1}
+.roamSide.right{grid-column:3}
+#studioPanel .roamObject{display:flex;flex-direction:column;align-items:start;text-align:left;gap:9px;white-space:normal;overflow-wrap:anywhere;padding:16px 12px;min-width:0;border:1px solid var(--line);background:var(--chrome);box-shadow:0 3px 6px #2415060d}
+#studioPanel .roamObject.source{border-left:5px double var(--green);border-radius:2px 6px 6px 2px;box-shadow:0 2px var(--sheet),0 3px var(--line)}
+#studioPanel .roamObject:hover{background:var(--tint)}
+#studioPanel .roamObject.excerpt{border-left:3px solid var(--green);background:var(--tint)}
+.roamExcerpt{margin:24px 0;padding:12px 18px;border-left:3px solid var(--green);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85}
+.roamObject small,.roamEmpty{color:var(--muted);font-size:12px}
+.roamObject strong{font:600 16px/1.55 var(--face);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@container bench (max-width:760px){
+ .roamScene.spatial{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #studioPanel .spatial .roamPaper{grid-column:1/-1;grid-row:2}
+ .spatial .roamSide{grid-column:auto;padding:0;gap:6px}
+ #studioPanel .roamObject{padding:7px;gap:3px}
+ .roamObject strong{-webkit-line-clamp:1;font-size:14px}
+}
 #studioPanel[data-page=map]{display:flex;flex-direction:column;padding-bottom:16px}
 #studioPanel[data-page=map]>.suiteLine{flex:none}
 #studioPanel[data-page=map] .netFrame{flex:1 0 320px}

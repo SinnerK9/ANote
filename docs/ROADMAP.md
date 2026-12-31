@@ -15,7 +15,7 @@
 |[AN-0004 AI 研究](tasks/AN-0004.md)|未排序|Done|主附加库隔离、只读访问与撤销通过|
 |[AN-0005 工作台优化](tasks/AN-0005.md)|未排序|Done|Esc 焦点、编辑重启保留、只读与跨日统计通过|
 |[AN-0006 仪表盘与主题](tasks/AN-0006.md)|未排序|Done|125% 布局恢复、关闭动效导航及用户视觉验收通过|
-|[AN-0007 Motion System](tasks/AN-0007.md)|当前|Phase 2 Done|[藏书室已验收](tasks/AN-0007.md#phase-2-总体验收)，下一阶段为知识漫游|
+|[AN-0007 Motion System](tasks/AN-0007.md)|当前|Phase 3 功能与交互通过|[藏书室已验收](tasks/AN-0007.md#phase-2-总体验收)，[知识漫游](tasks/AN-0007.md#phase-3-知识漫游)长文返回复验通过，整体及宽窗布局优化暂缓|
 |[AN-0008 番茄钟与桌面浮窗](tasks/AN-0008.md)|未排序|Done|双向暂停、累计去重及浮窗操作体验通过|
 
 ## 下一阶段建议（待批准）

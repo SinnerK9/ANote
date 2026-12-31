@@ -135,7 +135,7 @@ window.connections=(()=>{
   const {panel,el,btn,line,select,head,visit,openBook}=ui
   invalid=true
   const {out,incoming,notes}=index()
-  if(name==='roam')return renderRoam(ui,notes,out,n)
+  if(name==='roam')return renderRoam(ui,notes,out,n,incoming)
   head('知识图谱').title='点击节点定位，拖动画布平移，Ctrl + 滚轮缩放。虚线表示来源，点线表示分类归属。'
   const fields=line(panel),search=el(fields,'input')
   search.placeholder='查找节点'

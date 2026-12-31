@@ -113,7 +113,7 @@ window.pageMotion=(()=>{
      return {transform:'translate('+x*u+'px,'+dy+'px) '+base+' scale('+(1+(sx-1)*u)+','+(1+(sy-1)*u)+')'}
     })
    }
-   const job=animate(container,node,'layout',frames,{duration:ms,easing:curve,fill:'backwards'})
+   const job=animate(container,node,'layout',frames,{duration:ms,delay:!first&&level==='full'?item.enterDelay||0:0,easing:curve,fill:'backwards'})
    if(job)effects.push(job.fx)
   }
   return effects
